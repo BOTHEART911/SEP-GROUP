@@ -339,3 +339,11 @@ body.ofe-part-on #modal-nform, body.ofe-part-on #nive-visor { z-index: 9100; }
    insignia es absoluta para la foto de la oferta y aquí se iba a la esquina
    del modal, encimada sobre el título (todas en el mismo punto). */
 .ofe-part__top .ofe-badge { position: static; flex-shrink: 0; box-shadow: none; white-space: nowrap; }
+
+/* 03/12/2026 (Javier) — participante de subagencia en «Aplicar un participante». */
+.ofe-part__ag {
+  padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  color: #b91c1c; background: rgba(220, 38, 38, .10); border: 1px solid rgba(220, 38, 38, .35);
+}
+.ofe-part__card--ag { border-color: rgba(220, 38, 38, .45); }
+html[data-tema="oscuro"] .ofe-part__ag { color: #fca5a5; }

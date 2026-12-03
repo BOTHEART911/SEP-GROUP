@@ -1332,7 +1332,12 @@ function renderPartBuscador_() {
         const ya = r.yaTiene
           ? `<div class="ofe-part__exc">📌 Ya tiene una oferta activa: ${esc_(r.yaTiene.empleador)}
               (${esc_(r.yaTiene.estadoLabel)}). Habilítale primero la selección.</div>` : '';
-        return `<article class="ofe-part__card">
+        /* 03/12/2026 (Javier) — los de subagencias salen también (solo
+           Superusuario/Desarrollador) con el aviso en rojo. */
+        const ag = r.agencia
+          ? `<div class="ofe-part__ag">🏢 Participante de la agencia ${esc_(r.agencia.nombre || r.agencia.id || '')}</div>` : '';
+        return `<article class="ofe-part__card${r.agencia ? ' ofe-part__card--ag' : ''}">
+          ${ag}
           <div class="ofe-part__top">
             <div><b>${esc_(r.nombre)}</b>
               <span class="muted">${esc_(r.documento || OFE_SIN_DATO)} · ${esc_(r.idRegistro)}</span></div>
@@ -1405,6 +1410,8 @@ async function aplicarParticipante_(idRegistro) {
   const resumen =
     `<div style="text-align:left;font-size:14px;line-height:1.6">
       <b>${esc_(r.nombre)}</b><br><span style="color:#64748b">${esc_(r.documento || '')} · ${esc_(r.idRegistro)}</span>
+      ${r.agencia ? `<div class="ofe-part__ag" style="margin-top:8px">🏢 Participante de la agencia ${esc_(r.agencia.nombre || r.agencia.id || '')}.
+        Queda <b>seleccionada</b> sin propuesta ni mensajes (como si la escogiera en su portal).</div>` : ''}
       <hr style="border:0;border-top:1px solid #e6e9ee;margin:10px 0">
       🏢 <b>${esc_(d.oferta.empleador)}</b> — ${esc_(d.oferta.posicion)}<br>
       🤝 Sponsor: <b>${esc_(d.oferta.sponsor || '—')}</b><br>

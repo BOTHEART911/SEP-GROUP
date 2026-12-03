@@ -3,6 +3,18 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * AJUSTES DE JAVIER (03/12/2026 · 1).
+ *   · Estadísticas → Placement / Procesos: sale «Placement pendiente» (era
+ *     el mismo dato que «a) Formulario aprobado»). Nueva «Oferta elegida» =
+ *     oferta pagada − los que no han elegido, con su desglose: c) esperando
+ *     la entrevista, d) contratados, e) en otra etapa sin entrevista
+ *     aprobada, f) retirados con oferta pagada (la suma cuadra).
+ *   · Ofertas de empleo → Aplicar un participante: también salen los de
+ *     las subagencias (Superusuario y Desarrollador) con el aviso en rojo
+ *     «Participante de la agencia X».
+ *   Archivos: js/estadisticas.js, js/ofertas.js, css/ofertas.css,
+ *   version.js, sw.js (caché v80).
+ *
  * CONFIRMACIONES DE JAVIER (18/11/2026 · 1).
  *   · Contador: pastilla de contratación por HITO cumplido (incluye a quien
  *     ya va en Visas); tarjeta con «✅ Contratado · 🤝 sponsor definitivo» y
@@ -1011,4 +1023,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.11.18.01";
+var APP_VERSION = "2026.12.03.01";

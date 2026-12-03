@@ -197,10 +197,20 @@ function estCalcular_(U) {
     }
     if (insc && !ofe && !ret && est !== 'INACTIVO') add('insSinOferta', r);
 
-    /* Placement / Procesos (estado actual; hitos sin retirados) */
-    if (est === 'FORMULARIO_COMPLETO') add('placePend', r);
+    /* Placement / Procesos (estado actual; hitos sin retirados)
+       03/12/2026 (Javier) — sale «Placement pendiente» (era el mismo dato
+       que «a) Formulario aprobado: pueden elegir»). Entra «Oferta
+       elegida» = oferta pagada − pagaron y no han elegido, con su
+       desglose c + d + e + f para que la suma cuadre a la vista. */
+    const contr = !ret && h(r, 'CONTRATADO') === '1';
     if (est === 'OFERTA_ELEGIDA') add('ofertaElegida', r);
-    if (!ret && h(r, 'CONTRATADO') === '1') {
+    if (ofe && est !== 'FORMULARIO_COMPLETO' && est !== 'OFERTA_PAGADA') {
+      add('ofeElegidaTot', r);
+      if (contr) add('contrOfe', r);
+      else if (ret) add('retOfe', r);
+      else if (est !== 'OFERTA_ELEGIDA') add('otraEtapaOfe', r);
+    }
+    if (contr) {
       add('contratados', r);
       add(h(r, 'DOCS_SPONSOR') === '1' ? 'spoOk' : 'spoPend', r);
       add(h(r, 'DS2019') === '1' ? 'ds2019Ok' : 'ds2019Pend', r);
@@ -248,12 +258,14 @@ const EST_SECC = [
     { k: 'insSinOferta', l: 'Inscritos activos sin pago de oferta', d: 'Sin comprobante del pago de oferta (sin retirados ni inactivos)' }
   ] },
   { k: 'pla', t: 'Placement / Procesos', ic: '💼', color: '#7c3aed', items: [
-    { k: 'placePend', l: 'Placement pendiente', d: 'Formulario completo, sin oferta elegida' },
     { k: 'pagoSinOferta', l: 'Pagaron la oferta y no han elegido', d: 'Total = a + b', sub: ['sinOfeListo', 'sinOfePend'] },
     { k: 'sinOfeListo', l: 'a) Formulario aprobado: pueden elegir', d: 'Pago de oferta confirmado' },
     { k: 'sinOfePend', l: 'b) Formulario por completar o aprobar', d: 'Pago de oferta confirmado' },
-    { k: 'ofertaElegida', l: 'Oferta elegida / En proceso', d: 'Esperando la entrevista' },
-    { k: 'contratados', l: 'Contratados', d: 'Entrevista aprobada (sin retirados)' },
+    { k: 'ofeElegidaTot', l: 'Oferta elegida', d: 'Oferta pagada − los que no han elegido · Total = c + d + e + f', sub: ['ofertaElegida', 'contratados', 'otraEtapaOfe', 'retOfe'] },
+    { k: 'ofertaElegida', l: 'c) Esperando la entrevista', d: 'Estado actual: Oferta elegida' },
+    { k: 'contratados', l: 'd) Contratados', d: 'Entrevista aprobada (sin retirados)' },
+    { k: 'otraEtapaOfe', l: 'e) En otra etapa sin entrevista aprobada', d: 'Oferta pagada; hoy su estado ya es de visa (cita agendada)' },
+    { k: 'retOfe', l: 'f) Retirados con oferta pagada', d: 'Pagaron la oferta y se retiraron' },
     { k: 'spoPend', l: 'Docs Sponsor pendientes', d: 'De los contratados' },
     { k: 'spoOk', l: 'Docs Sponsor completos', d: 'De los contratados' },
     { k: 'ds2019Pend', l: 'DS-2019 pendientes', d: 'De los contratados' },
@@ -320,6 +332,11 @@ function estPintar_() {
         : estRangoOn_() ? 'No aplica con rango de inscripción (un lead no está inscrito)'
         : (SEG.catalogo && SEG.catalogo.leads ? 'Sin leads' : 'Actualiza el servidor para ver los leads');
     } else num = it.k === 'conversion' ? String(v).replace('.', ',') + ' %' : estNum_(v);
+    /* 03/12/2026 — la suma c + d + e + f cuadra con «Oferta elegida»
+       salvo contratados sin comprobante de oferta: se dice cuántos. */
+    if (it.k === 'ofeElegidaTot' && n('contratados') > n('contrOfe')) {
+      nota = it.d + ' (' + (n('contratados') - n('contrOfe')) + ' contratado(s) sin comprobante de oferta no entran aquí)';
+    }
     const cuerpoT = `<span class="est-k__n">${num}</span>
         <span class="est-k__l">${esc_(it.l)}</span>
         <span class="est-k__d">${esc_(nota || it.d)}</span>
