@@ -3,6 +3,24 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H2 — MIS BOTS (07/12/2026 · 1).
+ *   · Mis Bots en una sola pantalla para las dos conexiones (Comercial y
+ *     Procesos): se abre al instante con lo último y refresca de fondo en
+ *     UN viaje (botsVista: estado y lista negra de las dos + bitácora).
+ *     Cada botón es una escritura con rid que devuelve la conexión al día.
+ *   · Nuevo «Limpiar sesión QR»: borra la sesión guardada y arranca el bot
+ *     con un QR nuevo (cuando el QR se queda «iniciando»). El QR ya no
+ *     espera 7 s fijos en el servidor: la vista consulta el estado de
+ *     fondo (cada 4 s, máx. 2 min) y lo trae cuando está listo.
+ *   · Lista negra visible con búsqueda y Desbloquear; bitácora de quién
+ *     hizo qué. Se conserva todo lo de antes (QR, reiniciar, silenciar,
+ *     eliminar sesión con ELIMINAR, bloquear, desbloquear, limpiar
+ *     conversación).
+ *   · Procesos: botón CRM igual al de Comercial; su enlace
+ *     (CRM_CHAT_URL_PROCESOS) lo pone el desarrollador en Avanzado.
+ *   Archivos: js/mis-bots.js (nuevo), css/mis-bots.css (nuevo), app.js,
+ *   index.html, version.js, sw.js (caché v81).
+ *
  * AJUSTES DE JAVIER (03/12/2026 · 1).
  *   · Estadísticas → Placement / Procesos: sale «Placement pendiente» (era
  *     el mismo dato que «a) Formulario aprobado»). Nueva «Oferta elegida» =
@@ -1023,4 +1041,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.03.01";
+var APP_VERSION = "2026.12.07.01";

@@ -869,7 +869,7 @@ function pintarTiles_(u){
       else if (t.key === 'contador'){ abrirContador_(); }   // Fase 2 — js/contador.js
       else if (t.key === 'seguimiento'){ if (typeof SEG !== 'undefined') SEG.esp = null; abrirSeguimiento_(); }   // Fase 5.4-A — js/seguimiento.js
       else if (t.key === 'estadisticas'){ abrirEstadisticas_(); }   // Fase 5.4-C — js/estadisticas.js
-      else if (t.key === 'procesos'){ showView('procesos'); }   // Fase 3 SEP — js/nivel.js
+      else if (t.key === 'procesos'){ showView('procesos'); if (window.MISBOTS) MISBOTS.crmVisible(); }   // Fase 3 SEP — js/nivel.js
       else if (t.key === 'config'){ abrirConfig_(); }
       else if (t.key === 'usuarios'){ abrirUsuarios_(); }
       else if (t.key === 'agencias'){ abrirAgencias_(); }   // FASE 6.2 — js/agencias.js
@@ -3555,10 +3555,11 @@ function renderCfgAvanzado_(){
       <div class="cfg-actions"><button class="btn btn-primary" id="cf-save-manager">Guardar llave</button></div>
     </div>
     <div class="cfg-card">
-      <h3 class="cfg-card__title">🔗 CRM (botón en Comercial)</h3>
-      <p class="cfg-card__sub">Enlace del CRM de BuilderBot que abre el botón "CRM". Lo ven SUPER/DEV/COMERCIAL; solo el DESARROLLADOR puede editarlo aquí.</p>
+      <h3 class="cfg-card__title">🔗 CRM (botones en Comercial y Procesos)</h3>
+      <p class="cfg-card__sub">Enlaces del CRM de BuilderBot que abren los botones "CRM". El de Comercial lo ven SUPER/DEV/COMERCIAL y el de Procesos SUPER/DEV/PROCESOS; solo el DESARROLLADOR los edita aquí.</p>
       <div class="cfg-grid">
         ${field_('cf-CRM_CHAT_URL','CRM_CHAT_URL', a.CRM_CHAT_URL, 'full')}
+        ${field_('cf-CRM_CHAT_URL_PROCESOS','CRM_CHAT_URL_PROCESOS', a.CRM_CHAT_URL_PROCESOS, 'full')}
       </div>
       <div class="cfg-actions"><button class="btn btn-primary" id="cf-save-crm">Guardar CRM</button></div>
     </div>
@@ -3620,10 +3621,10 @@ function renderCfgAvanzado_(){
     }catch(e){ Swal.fire({icon:'error', title:'Error', text:String(e.message||e)}); }
   });
   $('#cf-save-crm').addEventListener('click', async ()=>{
-    const cambios = { CRM_CHAT_URL: $('#cf-CRM_CHAT_URL').value.trim() };
+    const cambios = { CRM_CHAT_URL: $('#cf-CRM_CHAT_URL').value.trim(), CRM_CHAT_URL_PROCESOS: $('#cf-CRM_CHAT_URL_PROCESOS').value.trim() };
     try{ await apiPost('saveConfig', { usuarioId: currentUser.id, cambios });
-      CFG.data.avanzado.CRM_CHAT_URL = cambios.CRM_CHAT_URL;
-      APP_CFG.CRM_CHAT_URL = cambios.CRM_CHAT_URL;   // refresca el botón sin recargar
+      Object.assign(CFG.data.avanzado, cambios);
+      Object.assign(APP_CFG, cambios);   // refresca los dos botones sin recargar
       Swal.fire({icon:'success', title:'CRM actualizado', timer:900, showConfirmButton:false});
     }catch(e){ Swal.fire({icon:'error', title:'Error', text:String(e.message||e)}); }
   });
@@ -4197,239 +4198,9 @@ function usrWire_(){
 }
 
 /* ============================================================
- * MÓDULO MIS BOTS (04/09/2026) — DOS CONEXIONES
- * ============================================================
- * "Mis Bots" muestra dos botones (Bot Comercial y Bot Procesos) y
- * los dos abren la MISMA pantalla de conexión, cambiando el área a
- * la que apunta: estado, QR para vincular, reiniciar, silenciar,
- * eliminar sesión y acciones por contacto. La API key vive solo en
- * el servidor: aquí solo viaja el nombre del área.
- * Las plantillas se gestionan en Configuración › Plantillas (Fase 11).
- * Sin difusión masiva.
+ * MÓDULO MIS BOTS — desde la Fase 7 · H2 (07/12/2026) vive en
+ * js/mis-bots.js (una sola pantalla, un viaje, rutas botsVista y
+ * botsAccion). Las rutas viejas (botEstado, botQR…) siguen en el
+ * servidor para quien tenga la app sin actualizar.
  * ============================================================ */
-const MB_AREAS = {
-  COMERCIAL: { nombre:'Bot Comercial', rotulo:'Área Comercial',   icono:'💼' },
-  PROCESOS:  { nombre:'Bot Procesos',  rotulo:'Área de Procesos', icono:'🎓' }
-};
-const MB = { silenciado:false, qrPoll:null, _wired:false, _hubWired:false, area:'COMERCIAL' };
-
-function botPuedeEntrar_(){
-  const roles = misRoles_();
-  return roles.indexOf('DESARROLLADOR') >= 0 || roles.indexOf('SUPERUSUARIO') >= 0;
-}
-
-/* Pantalla de los dos botones. */
-async function abrirBots_(){
-  if (!botPuedeEntrar_()){
-    Swal.fire({ icon:'warning', title:'Sin permiso', text:'Solo SUPERUSUARIO o DESARROLLADOR pueden gestionar los bots.' });
-    return;
-  }
-  botHubWire_();
-  botPollingStop_();
-  showView('bots');
-}
-
-function botHubWire_(){
-  if (MB._hubWired) return;
-  MB._hubWired = true;
-  $('#bots-tile-comercial')?.addEventListener('click', ()=> abrirBot_('COMERCIAL'));
-  $('#bots-tile-procesos')?.addEventListener('click', ()=> abrirBot_('PROCESOS'));
-}
-
-/* Una de las dos conexiones. Sin área → Comercial (el bot de siempre). */
-async function abrirBot_(area){
-  if (!botPuedeEntrar_()){
-    Swal.fire({ icon:'warning', title:'Sin permiso', text:'Solo SUPERUSUARIO o DESARROLLADOR pueden gestionar los bots.' });
-    return;
-  }
-  MB.area = MB_AREAS[String(area||'').toUpperCase()] ? String(area).toUpperCase() : 'COMERCIAL';
-  MB.silenciado = false;
-  botWire_();
-  const t = $('#bot-title'); if (t) t.textContent = MB_AREAS[MB.area].nombre;
-  showView('bot');
-  botPollingStop_();
-  botRenderConexion_();
-}
-
-function botWire_(){
-  if (MB._wired) return;
-  MB._wired = true;
-  $('#bot-refresh')?.addEventListener('click', botEstado_);
-}
-
-/* ================== CONEXIÓN ================== */
-function botRenderConexion_(){
-  const A = MB_AREAS[MB.area] || MB_AREAS.COMERCIAL;
-  $('#bot-conexion').innerHTML = `
-    <div class="bot-area-rotulo" style="display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;color:var(--primary);background:var(--primary-soft);border:1.5px solid var(--border);border-radius:999px;padding:8px 16px;margin:0 0 14px;">${A.icono} ${esc_(A.rotulo)}</div>
-
-    <div id="bot-status" class="bot-status bot-status--unknown">
-      <div class="bot-status__icon">⏳</div>
-      <div class="bot-status__txt">Consultando estado…</div>
-      <div class="bot-status__sub">Un momento por favor</div>
-    </div>
-
-    <div class="bot-section">
-      <h3 class="bot-section__title">📱 Conectar WhatsApp</h3>
-      <p class="muted">Si el bot está desconectado, genera el código QR y escanéalo desde WhatsApp → Dispositivos vinculados.</p>
-      <button id="bot-qr-btn" class="btn btn-primary btn-block mt-sm">⚡ Inicializar conexión</button>
-      <div id="bot-qr-box" style="text-align:center"></div>
-    </div>
-
-    <div class="bot-section">
-      <h3 class="bot-section__title">🛠 Controles del bot</h3>
-      <div class="bot-btn-grid">
-        <button class="bot-action" id="bot-reboot"><span class="bot-action__icon">🔄</span>Reiniciar</button>
-        <button class="bot-action" id="bot-mute"><span class="bot-action__icon">🔇</span><span id="bot-mute-lbl">Silenciar</span></button>
-      </div>
-      <button class="bot-action danger" id="bot-logout" style="width:100%;margin-top:10px;flex-direction:row;gap:10px;"><span class="bot-action__icon">🗑️</span>Eliminar sesión</button>
-    </div>
-
-    <div class="bot-section">
-      <h3 class="bot-section__title">👤 Gestionar un contacto</h3>
-      <p class="muted">Escribe el número con código de país (ej. 573001234567) para bloquearlo, desbloquearlo o limpiar su conversación.</p>
-      <div class="bot-contacto-row mt-sm"><input id="bot-num" inputmode="numeric" placeholder="573001234567" /></div>
-      <div class="bot-btn-grid mt-sm">
-        <button class="bot-action" id="bot-block"><span class="bot-action__icon">🚫</span>Bloquear</button>
-        <button class="bot-action" id="bot-unblock"><span class="bot-action__icon">✅</span>Desbloquear</button>
-      </div>
-      <button class="bot-action" id="bot-clear" style="width:100%;margin-top:10px;flex-direction:row;gap:10px;"><span class="bot-action__icon">🧹</span>Limpiar conversación</button>
-    </div>`;
-
-  $('#bot-qr-btn').addEventListener('click', botQR_);
-  $('#bot-reboot').addEventListener('click', botReiniciar_);
-  $('#bot-mute').addEventListener('click', botMute_);
-  $('#bot-logout').addEventListener('click', botEliminarSesion_);
-  $('#bot-block').addEventListener('click', ()=> botContacto_('botBloquear', 'Bloquear contacto'));
-  $('#bot-unblock').addEventListener('click', ()=> botContacto_('botDesbloquear', 'Desbloquear contacto'));
-  $('#bot-clear').addEventListener('click', ()=> botContacto_('botLimpiar', 'Limpiar conversación'));
-  $('#bot-num')?.addEventListener('input', (e)=>{ e.target.value = onlyDigits(e.target.value); });
-
-  botEstado_();
-}
-
-async function botEstado_(silencioso){
-  const box = $('#bot-status'); if (!box) return;
-  /* 5.5-D — silueta con la forma de la tarjeta de estado (ícono, título y
-     subtítulo), nunca el reloj de arena con "Consultando…". El sondeo del
-     QR (silencioso) no tapa el estado que ya se ve. */
-  if (!silencioso){
-    box.className = 'bot-status bot-status--unknown';
-    box.innerHTML = '<span class="sep-sk sep-sk-ring" style="width:40px;height:40px;margin:0 auto 8px" aria-hidden="true"></span>' +
-      '<span class="sep-sk sep-sk-l tit" style="width:55%;margin:0 auto 6px"></span><span class="sep-sk sep-sk-l" style="width:70%;margin:0 auto"></span>';
-    box.setAttribute('aria-busy', 'true');
-  }
-  try{
-    const r = await apiGet('botEstado', { usuarioId: currentUser.id, area: MB.area }, { silent:true });
-    if (r.configurado === false){
-      box.className = 'bot-status bot-status--unknown';
-      box.innerHTML = `<div class="bot-status__icon">⚙️</div><div class="bot-status__txt">${esc_((MB_AREAS[MB.area]||MB_AREAS.COMERCIAL).nombre)} sin configurar</div><div class="bot-status__sub">El DESARROLLADOR debe cargar sus claves en Configuración › Avanzado</div>`;
-      return;
-    }
-    const st = String(r.status || 'UNKNOWN').toUpperCase();
-    const nom = esc_((MB_AREAS[MB.area]||MB_AREAS.COMERCIAL).nombre);
-    if (st === 'ONLINE'){ box.className='bot-status bot-status--online'; box.innerHTML=`<div class="bot-status__icon">🟢</div><div class="bot-status__txt">${nom} conectado</div><div class="bot-status__sub">Funcionando correctamente</div>`; }
-    else if (st === 'READY_TO_SCAN'){ box.className='bot-status bot-status--scan'; box.innerHTML='<div class="bot-status__icon">🟡</div><div class="bot-status__txt">Esperando que escanees el QR</div><div class="bot-status__sub">Genera el QR abajo y escanéalo</div>'; }
-    else if (st === 'OFFLINE' || st === 'FAILED'){ box.className='bot-status bot-status--offline'; box.innerHTML=`<div class="bot-status__icon">🔴</div><div class="bot-status__txt">${nom} desconectado</div><div class="bot-status__sub">Genera el QR para reconectarlo</div>`; }
-    else { box.className='bot-status bot-status--unknown'; box.innerHTML=`<div class="bot-status__icon">⚪</div><div class="bot-status__txt">Estado: ${esc_(st)}</div><div class="bot-status__sub">Toca actualizar para reintentar</div>`; }
-  }catch(e){
-    box.className='bot-status bot-status--unknown';
-    box.innerHTML=`<div class="bot-status__icon">⚪</div><div class="bot-status__txt">No se pudo consultar</div><div class="bot-status__sub">${esc_(String(e.message||e))}</div>`;
-  }finally{ box.removeAttribute('aria-busy'); }
-}
-
-async function botQR_(){
-  const boxQR = $('#bot-qr-box');
-  const btn = $('#bot-qr-btn');
-  if (btn){ btn.disabled = true; btn.textContent = '⏳ Conectando…'; }
-  boxQR.innerHTML = '<p class="muted">Preparando la conexión… (si el bot estaba apagado puede tardar unos segundos)</p>';
-  try{
-    const r = await apiGet('botQR', { usuarioId: currentUser.id, area: MB.area }, { silent:true });
-    const qr = r && r.qr ? String(r.qr) : '';
-    if (!qr){
-      if (btn){ btn.disabled = false; btn.textContent = '📲 Generar QR'; }
-      boxQR.innerHTML = `<p class="muted">${esc_((r && r.error) || 'Conexión inicializada. Toca Generar QR para ver el código.')}</p>`;
-      return;
-    }
-    const src = qr.indexOf('data:') === 0 ? qr : (/^https?:\/\//.test(qr) ? qr : 'data:image/png;base64,' + qr);
-    boxQR.innerHTML = `
-      <img class="bot-qr-img" src="${src}" alt="Código QR de WhatsApp" onerror="this.replaceWith(document.createTextNode('No se pudo mostrar el QR. Toca Regenerar.'))" />
-      <p class="muted">Escanéalo desde WhatsApp → <b>Dispositivos vinculados</b>. El código se renueva cada cierto tiempo.</p>
-      <button class="bot-action" id="bot-qr-regen" style="width:100%;flex-direction:row;gap:10px;"><span class="bot-action__icon">🔄</span>Regenerar QR</button>`;
-    if (btn){ btn.disabled = false; btn.textContent = '📲 Generar QR'; }
-    $('#bot-qr-regen')?.addEventListener('click', botQR_);
-    botPollingStart_();
-  }catch(e){
-    if (btn){ btn.disabled = false; btn.textContent = '⚡ Inicializar conexión'; }
-    boxQR.innerHTML = `<p class="muted">${esc_(String(e.message||e))}</p>`;
-  }
-}
-
-function botPollingStart_(){
-  botPollingStop_();
-  MB.qrPoll = setInterval(async ()=>{
-    const img = $('#bot-qr-box .bot-qr-img');
-    if (!img){ botPollingStop_(); return; }
-    try{
-      await botEstado_(true);
-      if ($('#bot-status')?.classList.contains('bot-status--online')){
-        botPollingStop_();
-        img.classList.add('bot-qr-img--connected');
-        if (!$('#bot-qr-ok')){
-          const ok = document.createElement('div');
-          ok.id = 'bot-qr-ok'; ok.className = 'bot-qr-ok';
-          ok.innerHTML = '🟢 <b>WhatsApp conectado</b><br><span>Ya puedes cerrar esta vista.</span>';
-          img.insertAdjacentElement('afterend', ok);
-        }
-      }
-    }catch(_){}
-  }, 60000);
-}
-function botPollingStop_(){ if (MB.qrPoll){ clearInterval(MB.qrPoll); MB.qrPoll = null; } }
-
-async function botConfirm_(title, html, confirmText){
-  const r = await Swal.fire({ icon:'warning', title, html, showCancelButton:true, confirmButtonText:confirmText||'Sí', cancelButtonText:'Cancelar' });
-  return r.isConfirmed;
-}
-
-async function botReiniciar_(){
-  if (!await botConfirm_('Reiniciar bot', 'El bot se reiniciará y puede tardar unos segundos en reconectarse. ¿Continuar?', 'Sí, reiniciar')) return;
-  try{
-    const r = await apiPost('botReiniciar', { usuarioId: currentUser.id, area: MB.area });
-    if (r.ok) Swal.fire({ icon:'success', title:'Bot reiniciado', timer:1100, showConfirmButton:false });
-    else Swal.fire({ icon:'info', title:'Aviso', text:'No se confirmó el reinicio.' });
-    setTimeout(botEstado_, 2000);
-  }catch(e){ Swal.fire({ icon:'error', title:'Error', text:String(e.message||e) }); }
-}
-
-async function botMute_(){
-  const nuevo = !MB.silenciado;
-  if (!await botConfirm_(nuevo?'Silenciar bot':'Activar bot', nuevo?'El bot dejará de responder mensajes. ¿Continuar?':'El bot volverá a responder mensajes. ¿Continuar?', 'Sí')) return;
-  try{
-    const r = await apiPost('botMute', { usuarioId: currentUser.id, flag: nuevo, area: MB.area });
-    if (r.ok){ MB.silenciado = nuevo; const l = $('#bot-mute-lbl'); if (l) l.textContent = nuevo ? 'Activar' : 'Silenciar';
-      Swal.fire({ icon:'success', title: nuevo ? 'Bot silenciado' : 'Bot activado', timer:1000, showConfirmButton:false }); }
-    else Swal.fire({ icon:'info', title:'Aviso', text:'No se confirmó el cambio.' });
-  }catch(e){ Swal.fire({ icon:'error', title:'Error', text:String(e.message||e) }); }
-}
-
-async function botEliminarSesion_(){
-  if (!await botConfirm_('Eliminar sesión', 'Esto cerrará la sesión de WhatsApp del bot y eliminará el despliegue actual.<br>Tendrás que generar un nuevo <b>QR</b> y escanearlo para reconectar.<br><br>¿Continuar?', 'Sí, eliminar sesión')) return;
-  try{
-    const r = await apiPost('botEliminarSesion', { usuarioId: currentUser.id, area: MB.area });
-    if (r.ok) Swal.fire({ icon:'success', title:'Sesión eliminada', text:'El bot se desconectó. Genera un nuevo QR para volver a vincular WhatsApp.' });
-    else Swal.fire({ icon:'info', title:'Aviso', text:'No se pudo confirmar la eliminación.' });
-    setTimeout(botEstado_, 2000);
-  }catch(e){ Swal.fire({ icon:'error', title:'Error', text:String(e.message||e) }); }
-}
-
-async function botContacto_(action, titulo){
-  const num = onlyDigits(($('#bot-num').value || ''));
-  if (num.length < 8){ Swal.fire({ icon:'warning', title:'Número inválido', text:'Escribe un número con código de país (ej. 573001234567).' }); return; }
-  if (!await botConfirm_(titulo, `Acción sobre el número <b>${esc_(num)}</b>. ¿Continuar?`, 'Sí')) return;
-  try{
-    const r = await apiPost(action, { usuarioId: currentUser.id, numero: num, area: MB.area });
-    if (r.ok) Swal.fire({ icon:'success', title:'Listo', timer:1000, showConfirmButton:false });
-    else Swal.fire({ icon:'info', title:'Aviso', text:'No se confirmó la acción.' });
-  }catch(e){ Swal.fire({ icon:'error', title:'Error', text:String(e.message||e) }); }
-}
+function abrirBots_(){ if (window.MISBOTS) MISBOTS.abrir(); }

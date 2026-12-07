@@ -20,7 +20,7 @@
  *   subes APP_VERSION, y servirlo viejo dejaría la app clavada en una versión
  *   antigua. Tampoco se cachea nada que lleve query string.
  * ============================================================ */
-const SEP_CACHE = 'sep-group-v80';
+const SEP_CACHE = 'sep-group-v81';
 
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
@@ -45,6 +45,7 @@ const SHELL = [
   './css/avion.css', './js/avion.js', './css/ancho.css',                /* 10/10/2026 — avión y ancho */
   './css/rueda.css', './js/rueda.js',                                   /* 10/10/2026 — rueda iOS única */
   './css/agencias.css', './js/agencias.js', './img/agencias.svg',       /* Fase 6.2 (16/10/2026) — subagencias */
+  './css/mis-bots.css', './js/mis-bots.js',   /* Fase 7 · H2 (07/12/2026) — Mis Bots */
   './js/archivo-visor.js',                 /* Fase 6.10 (17/10/2026) — archivos privados dentro de la app */
   './img/sep_logo.png'
 ];

@@ -71,6 +71,7 @@
   <link rel="stylesheet" href="css/ancho.css" />
   <link rel="stylesheet" href="css/rueda.css" />
   <link rel="stylesheet" href="css/agencias.css" />   <!-- FASE 6.2 · subagencias -->
+  <link rel="stylesheet" href="css/mis-bots.css" />   <!-- FASE 7 · H2 · Mis Bots -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -746,58 +747,23 @@
   </div>
 
   <!-- ============================================================
-       VISTA MIS BOTS (04/09/2026) — las dos conexiones de WhatsApp.
-       Desde aquí se entra al Bot Comercial o al Bot Procesos; los dos
-       abren la MISMA pantalla de conexión (view-bot), cambiando el
-       área a la que apunta.
+       VISTA MIS BOTS (Fase 7 · H2 · 07/12/2026) — una sola pantalla
+       para las dos conexiones de WhatsApp (js/mis-bots.js). Reemplaza
+       al par de vistas «bots» + «bot» del 04/09/2026.
        ============================================================ -->
   <section id="view-bots" class="view">
     <header class="app-header">
-      <button class="app-header__back" data-go="inicio" title="Volver">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
       </button>
       <h1 class="app-header__title">Mis Bots</h1>
-    </header>
-
-    <div class="container">
-      <h2 class="section-label">Conexiones WhatsApp</h2>
-      <p class="muted">Selecciona la conexión que vas a gestionar</p>
-
-      <div class="menu-grid">
-        <button class="menu-tile" id="bots-tile-comercial">
-          <img src="img/comercial.webp" alt="Bot Comercial" loading="lazy" />
-          <div class="menu-tile__title">Bot Comercial</div>
-          <div class="menu-tile__desc">Área Comercial</div>
-        </button>
-        <button class="menu-tile" id="bots-tile-procesos">
-          <img src="img/procesos.webp" alt="Bot Procesos" loading="lazy" />
-          <div class="menu-tile__title">Bot Procesos</div>
-          <div class="menu-tile__desc">Área de Procesos</div>
-        </button>
-      </div>
-
-      <hr class="sep-divider" />
-      <div class="below-divider">
-        <p class="muted" style="margin:0;">SEP Colombia Group SAS</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================
-       VISTA DE UNA CONEXIÓN — la de siempre, ahora con área
-       ============================================================ -->
-  <section id="view-bot" class="view">
-    <header class="app-header">
-      <button class="app-header__back" data-go="bots" title="Volver">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      </button>
-      <h1 class="app-header__title" id="bot-title">Bot Comercial</h1>
-      <button id="bot-refresh" class="app-header__icon" title="Actualizar estado">
+      <button id="mb2-refrescar" class="app-header__icon" title="Actualizar estado" aria-label="Actualizar estado">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
       </button>
     </header>
     <div class="container">
-      <div id="bot-conexion" class="cfg-panel"></div>
+      <div id="mb2-selector" class="mb2-selector" role="group" aria-label="Conexión de WhatsApp"></div>
+      <div id="mb2-zona" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1009,6 +975,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
       </button>
       <h1 class="app-header__title">Procesos</h1>
+      <!-- FASE 7 · H2 — CRM de Procesos, igual al de Comercial (enlace en Configuración › Avanzado) -->
+      <button class="app-header__icon" id="proc-crm-btn" title="CRM de Procesos" aria-label="CRM de Procesos" style="display:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </button>
     </header>
 
     <div class="container">
@@ -1624,5 +1594,6 @@
        variables faltantes en Configuración → Programas -->
   <script src="js/exportar.js"></script>
   <script src="js/programas-auditoria.js"></script>
+  <script src="js/mis-bots.js"></script>   <!-- FASE 7 · H2 · Mis Bots -->
 </body>
 </html>
