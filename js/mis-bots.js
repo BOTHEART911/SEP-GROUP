@@ -17,6 +17,7 @@
  *     cada 4 s y por 2 minutos como máximo; se corta al salir.
  *   · Conserva todo lo de antes: QR, reiniciar, silenciar/activar,
  *     eliminar sesión, bloquear, desbloquear y limpiar conversación.
+ *   · Mensaje de prueba por cada bot (como Mi bot de ADMIN-FLANDES).
  * ============================================================ */
 (function () {
   'use strict';
@@ -51,6 +52,7 @@
     limpiarConv: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m9 8 6 6M15 8l-6 6"/>',
     telefono: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
     reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    prueba: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
     buscar: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'
   };
   function ico(n, s) {
@@ -60,7 +62,7 @@
   function $(s, c) { return (c || document).querySelector(s); }
   function yo() { try { return (0, eval)('currentUser'); } catch (e) { return null; } }
 
-  var S = { datos: null, area: 'COMERCIAL', ocupado: false, qr: {}, espera: null, busca: '', num: '', verTodos: false, cableado: false };
+  var S = { datos: null, area: 'COMERCIAL', ocupado: false, qr: {}, espera: null, busca: '', num: '', cel: '', verTodos: false, cableado: false };
 
   /* ---------- entrar ---------- */
   function abrir() {
@@ -109,7 +111,7 @@
                  bloquear: 'botBloquear', desbloquear: 'botDesbloquear', limpiarConv: 'botLimpiar' };
   function accionVieja(acc, datos) {
     var u = yo();
-    if (acc === 'limpiarQR') return Promise.reject(new Error('Limpiar sesión QR estará disponible en unos minutos, cuando se actualice el servidor.'));
+    if (acc === 'limpiarQR' || acc === 'prueba') return Promise.reject(new Error((acc === 'prueba' ? 'El mensaje de prueba' : 'Limpiar sesión QR') + ' estará disponible en unos minutos, cuando se actualice el servidor.'));
     if (acc === 'qr') return apiGet('botQR', { usuarioId: u.id, area: datos.area }).then(function (r) {
       return r.qr ? { qr: r.qr, areas: {} } : { esperar: true, areas: {} };
     });
@@ -179,6 +181,12 @@
       boton('reiniciar', 'Reiniciar', '', sinClaves) +
       (X.silenciado ? boton('activar', 'Activar', 'principal', sinClaves) : boton('silenciar', 'Silenciar', '', sinClaves)) +
       boton('eliminar', 'Eliminar sesión', 'peligro', sinClaves) + '</div></section>';
+    /* mensaje de prueba (como Mi bot de ADMIN-FLANDES) */
+    h += '<section class="mb2-tarjeta"><h3>' + ico('prueba') + ' Mensaje de prueba</h3>' +
+      '<p class="mb2-ayuda">Envía un WhatsApp corto desde el ' + esc(NOMBRE[S.area]) + ' para comprobar que está enviando. <b>Sale de verdad.</b></p>' +
+      '<input id="mb2-prueba" class="mb2-input" inputmode="numeric" autocomplete="off" placeholder="Celular: 3001234567" aria-label="Celular para el mensaje de prueba" value="' + esc(S.cel) + '">' +
+      '<div class="mb2-fila">' + boton('prueba', 'Enviar prueba', '', sinClaves || X.silenciado) + '</div>' +
+      (X.silenciado ? '<p class="mb2-ayuda mb2-ayuda--chica">Actívalo para poder enviar la prueba.</p>' : '') + '</section>';
     h += '</div><div class="mb2-col">';
     /* contacto */
     h += '<section class="mb2-tarjeta"><h3>' + ico('telefono') + ' Gestionar un contacto</h3>' +
@@ -237,16 +245,22 @@
     activar: { titulo: '¿Activar el bot?', html: 'Vuelve a responder mensajes.', si: 'Sí, activar' },
     bloquear: { titulo: '¿Bloquear el número?', si: 'Sí, bloquear' },
     desbloquear: { titulo: '¿Desbloquear el número?', si: 'Sí, desbloquear' },
-    limpiarConv: { titulo: '¿Limpiar la conversación?', si: 'Sí, limpiar' }
+    limpiarConv: { titulo: '¿Limpiar la conversación?', si: 'Sí, limpiar' },
+    prueba: { titulo: '¿Enviar la prueba?', html: 'Le llega un WhatsApp de verdad. ', si: 'Enviar' }
   };
   var AVION = {
     qr: 'Preparando el QR…', limpiarQR: 'Limpiando la sesión…', reiniciar: 'Reiniciando el bot…', silenciar: 'Silenciando el bot…',
-    activar: 'Activando el bot…', eliminar: 'Cerrando la sesión del bot…', bloquear: 'Bloqueando…', desbloquear: 'Desbloqueando…', limpiarConv: 'Limpiando la conversación…'
+    activar: 'Activando el bot…', prueba: 'Enviando la prueba…', eliminar: 'Cerrando la sesión del bot…', bloquear: 'Bloqueando…', desbloquear: 'Desbloqueando…', limpiarConv: 'Limpiando la conversación…'
   };
 
   function pedir(acc, extra) {
     var area = S.area, datos = Object.assign({ accion: acc }, extra || {});
     var numero = datos.numero;
+    if (acc === 'prueba') {
+      var cel = String(S.cel || '').replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '');
+      if (cel.length !== 10) { Swal.fire({ icon: 'warning', title: 'Celular inválido', text: 'Escribe el celular con 10 dígitos (ej. 3001234567).' }); return; }
+      datos.numero = cel; numero = cel;
+    }
     if (/^(bloquear|desbloquear|limpiarConv)$/.test(acc)) {
       numero = String(numero || ($('#mb2-num') || {}).value || '').replace(/\D/g, '');
       if (numero.length < 8) { Swal.fire({ icon: 'warning', title: 'Número inválido', text: 'Escribe el número con código de país (ej. 573001234567).' }); return; }
@@ -349,6 +363,7 @@
       if (e.target.closest('#mb2-ver-todos')) { var X = S.datos.areas[S.area]; S.verTodos = true; $('#mb2-ln').innerHTML = listaHTML(X, !X.configurado); }
     });
     $('#mb2-zona').addEventListener('input', function (e) {
+      if (e.target.id === 'mb2-prueba') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); S.cel = e.target.value; }
       if (e.target.id === 'mb2-num') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15); S.num = e.target.value; }
       if (e.target.id === 'mb2-buscar') {
         S.busca = e.target.value; S.verTodos = false;

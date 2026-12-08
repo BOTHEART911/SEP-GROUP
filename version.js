@@ -3,6 +3,11 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H2 — MIS BOTS (07/12/2026 · 2).
+ *   · Mensaje de prueba en cada bot (Comercial y Procesos), como Mi bot de
+ *     ADMIN-FLANDES: un WhatsApp real y corto para comprobar que envía.
+ *   Archivos: js/mis-bots.js, version.js, sw.js (caché v82).
+ *
  * FASE 7 · H2 — MIS BOTS (07/12/2026 · 1).
  *   · Mis Bots en una sola pantalla para las dos conexiones (Comercial y
  *     Procesos): se abre al instante con lo último y refresca de fondo en
@@ -1041,4 +1046,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.07.01";
+var APP_VERSION = "2026.12.07.02";
