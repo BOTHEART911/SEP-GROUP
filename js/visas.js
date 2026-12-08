@@ -133,7 +133,8 @@ if (typeof TEMP !== 'undefined') {
    ============================================================ */
 /* Indicadores superiores: cada uno es un filtro. */
 const VIS_TOPS = [
-  { clave: 'CONTRATADO',  label: 'Contratados',               ic: '🤝', color: '#15803d', f: r => r.est === 'CONTRATADO' },
+  /* F7 · H3 (pliego 8.3) — hito de contratación VIGENTE (incluye a quien ya va en visas). */
+  { clave: 'CONTRATADO',  label: 'Contratados',               ic: '🤝', color: '#15803d', f: r => !!r.contr || r.est === 'CONTRATADO' },
   { clave: 'SPONSOR',     label: 'Docs Sponsor pendientes',   ic: '🏢', color: '#ca8a04', f: r => !r.spon },
   { clave: 'SOLICITAR',   label: 'DS-2019 por solicitar',     ic: '📨', color: '#2563eb', f: r => r.ds2019Puede && !r.ds2019Sol && !r.ds2019 },
   { clave: 'ESPERA',      label: 'DS-2019 en espera',         ic: '⏳', color: '#7c3aed', f: r => r.ds2019Sol && !r.ds2019 },
@@ -142,7 +143,11 @@ const VIS_TOPS = [
   /* 5.2-C */
   { clave: 'CONSULAR',    label: 'Doc. consular lista',       ic: '🗂️', color: '#0f766e', f: r => !!r.consular && !r.carpeta },
   { clave: 'EMBAJADA',    label: 'En Embajada',               ic: '🏛️', color: '#1e40af', f: r => !!r.carpeta && (!r.resultado || r.resultado === 'PENDIENTE') },
+  /* F7 · H3 (pliego 8.3) — indicadores consulares separados. */
+  { clave: 'ENTREVISTA',  label: 'Entrevista consular',       ic: '🏛️', color: '#1d4ed8', f: r => !!r.consul },
   { clave: 'APROBADA',    label: 'Visa aprobada',             ic: '🛂', color: '#16a34a', f: r => r.resultado === 'APROBADA' },
+  { clave: 'NEGADA',      label: 'Visa negada',               ic: '⛔', color: '#b91c1c', f: r => r.resultado === 'NEGADA' },
+  { clave: 'ADMIN',       label: 'Proceso administrativo',    ic: '⏳', color: '#a16207', f: r => r.resultado === 'PROCESO_ADMIN' },
   /* 5.3-B — Pre-Arrival, vuelo, rifa de 72 h y estado 18. */
   { clave: 'PREARRIVAL',  label: 'Pre-Arrival pendiente',     ic: '✈️', color: '#0369a1', f: r => r.resultado === 'APROBADA' && !r.pre },
   { clave: 'VUELO_REV',   label: 'Vuelo por revisar',         ic: '🛫', color: '#2563eb', f: r => r.vuelo === 'EN_REVISION' },
@@ -168,11 +173,11 @@ function visTexto_() {
 }
 function visBaseAsesor_() {
   const b = visTexto_();
-  return VIS.filtroAsesor === '__ALL__' ? b : b.filter(r => visAsesorDe_(r) === VIS.filtroAsesor);
+  return b.filter(r => MULTI.pasa(VIS.filtroAsesor, v => visAsesorDe_(r) === v));   // F7 · H3 multiselección
 }
 function visBaseSponsor_() {
   const b = visBaseAsesor_();
-  return VIS.filtroSponsor === '__ALL__' ? b : b.filter(r => visSponsorDe_(r) === VIS.filtroSponsor);
+  return b.filter(r => MULTI.pasa(VIS.filtroSponsor, v => visSponsorDe_(r) === v));
 }
 /* ============================================================
    17/11/2026 (Javier, puntos 2, 3 y 4) — FILTROS POR ESTADO, FECHA DE
@@ -209,7 +214,7 @@ function visCitaOn_() { return !!(VIS.cita.desde || VIS.cita.hasta); }
 function visAplicaFx_(b, salvo) {
   VIS_FX.forEach(f => {
     if (f.k === salvo || VIS.fx[f.k] === undefined) return;
-    b = b.filter(r => f.v(r) === VIS.fx[f.k]);
+    b = b.filter(r => MULTI.pasa(VIS.fx[f.k], v => f.v(r) === v));   // F7 · H3 multiselección
   });
   if (salvo !== 'cita' && visCitaOn_()) {
     b = b.filter(r => {
@@ -265,7 +270,7 @@ const VIS_PILLS = [
 function visPills_() { return VIS_PILLS.filter(p => !p.soloTodos || visVeTodos_()); }
 function visValPill_(k) { return k === 'asesor' ? VIS.filtroAsesor : VIS.filtroSponsor; }
 function visSetPill_(k, v) {
-  if (k === 'asesor') { VIS.filtroAsesor = v; VIS.filtroSponsor = '__ALL__'; }
+  if (k === 'asesor') VIS.filtroAsesor = v;   // F7 · H3 — los filtros se combinan (Y), ya no se borran en cascada
   else VIS.filtroSponsor = v;
 }
 function visOpciones_(k) {
@@ -303,8 +308,8 @@ function visPintarPills_() {
     const val = visValPill_(f.key), on = val !== '__ALL__';
     const n = f.key === 'asesor' ? visBaseAsesor_().length : visBaseSponsor_().length;
     return `<button class="fpill ${on ? 'is-on' : ''}" id="visfp-${f.key}" style="--fp:${f.color}" aria-haspopup="dialog"
-        title="${esc_(on ? val : f.allLabel)}">
-      <span class="fpill__ic">${f.ic}</span><span class="fpill__label">${esc_(on ? val : f.allLabel)}</span>
+        title="${esc_(on ? MULTI.texto(val) : f.allLabel)}">
+      <span class="fpill__ic">${f.ic}</span><span class="fpill__label">${esc_(MULTI.etiqueta(val, f.allLabel))}</span>
       <span class="fpill__count">${n}</span>
       <svg class="fpill__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </button>`;
@@ -325,7 +330,7 @@ function visPintarFx_(cont) {
   const n = visBaseFx_().length;
   let h = VIS_FX.map(f => {
     const on = VIS.fx[f.k] !== undefined;
-    return visPillBtn_('visfx-' + f.k, f.ic, on ? VIS.fx[f.k] : f.all, on ? n : null, on, f.color);
+    return visPillBtn_('visfx-' + f.k, f.ic, MULTI.etiqueta(VIS.fx[f.k], f.all), on ? n : null, on, f.color);
   }).join('');
   const c = VIS.cita;
   const citaTxt = visCitaOn_()
@@ -366,14 +371,15 @@ function visAbrirFx_(k) {
     const cat = ((VIS.catalogo && VIS.catalogo.resultados) || []).map(o => o.l);
     ops = cat.concat([VIS_NO_RES]).filter((x, i, a) => a.indexOf(x) === i);
   }
-  const actual = VIS.fx[k];
-  visSheet_(f.tit,
-    visOptBtn_(f.ic, '__ALL__', 'Todos', base.length, actual === undefined, true) +
-    ops.map(o => visOptBtn_(f.ic, o, o, c[o] || 0, actual === o, false)).join(''),
-    l => l.querySelectorAll('.fopt').forEach(b => b.addEventListener('click', () => {
-      if (b.dataset.valor === '__ALL__') delete VIS.fx[k]; else VIS.fx[k] = b.dataset.valor;
-      visCerrarSheet_(); visPintarTodo_();
-    })));
+  /* F7 · H3 (pliego 8.3) — varios valores (js/multi.js). */
+  MULTI.abrir({
+    sheet: '#vis-fsheet', lista: '#vis-fsheet-list', tituloEl: '#vis-fsheet-title', titulo: f.tit, todos: 'Todos', ic: f.ic, total: base.length,
+    opciones: ops.map(o => ({ valor: o, label: o, count: c[o] || 0 })),
+    sel: VIS.fx[k],
+    contar: vals => vals ? base.filter(r => vals.indexOf(f.v(r)) >= 0).length : base.length,
+    cerrar: visCerrarSheet_,
+    alAplicar: vals => { if (vals) VIS.fx[k] = vals; else delete VIS.fx[k]; visPintarTodo_(); }
+  });
 }
 function visAbrirOrden_() {
   visSheet_('Ordenar por fecha de cita',
@@ -431,10 +437,10 @@ async function visExcel_(btn) {
     const si = x => x ? 'Sí' : 'No';
     const fil = [];
     if (VIS.texto) fil.push('Búsqueda: ' + VIS.texto);
-    if (VIS.filtroAsesor !== '__ALL__') fil.push('Asesor de Procesos: ' + VIS.filtroAsesor);
-    if (VIS.filtroSponsor !== '__ALL__') fil.push('Sponsor: ' + VIS.filtroSponsor);
+    if (VIS.filtroAsesor !== '__ALL__') fil.push('Asesor de Procesos: ' + MULTI.texto(VIS.filtroAsesor));
+    if (VIS.filtroSponsor !== '__ALL__') fil.push('Sponsor: ' + MULTI.texto(VIS.filtroSponsor));
     const top = VIS_TOPS.find(t => t.clave === VIS.filtroTop); if (top) fil.push('Indicador: ' + top.label);
-    VIS_FX.forEach(f => { if (VIS.fx[f.k] !== undefined) fil.push(f.tit + ': ' + VIS.fx[f.k]); });
+    VIS_FX.forEach(f => { if (VIS.fx[f.k] !== undefined) fil.push(f.tit + ': ' + MULTI.texto(VIS.fx[f.k])); });
     if (visCitaOn_()) fil.push((VIS.cita.tipo === 'cas' ? 'Cita CAS' : 'Cita consular') + ' desde ' + (visFechaTxt_(VIS.cita.desde) || '…') + ' hasta ' + (visFechaTxt_(VIS.cita.hasta) || '…'));
     if (VIS.orden) fil.push('Orden: ' + (VIS_ORDENES.find(o => o.k === VIS.orden) || {}).l);
     const estNom = r => { const e = (typeof EST_PART !== 'undefined' && r.est) ? EST_PART.porClave[r.est] : null; return e ? e.nombre : (r.est || ''); };
@@ -471,19 +477,16 @@ function visAbrirSheet_(key) {
   const f = visPills_().find(x => x.key === key); if (!f) return;
   const sheet = visQ_('#vis-fsheet'), lista = visQ_('#vis-fsheet-list');
   if (!sheet || !lista) return;
-  visQ_('#vis-fsheet-title').textContent = f.titulo;
-  const actual = visValPill_(key);
-  const total = key === 'asesor' ? VIS.registros.length : visBaseAsesor_().length;
-  const opt = (o, sel, all) => `<button class="fopt ${sel ? 'is-sel' : ''} ${all ? 'is-all' : ''}" data-valor="${esc_(o.valor)}">
-      <span class="fopt__ic">${f.ic}</span><span class="fopt__label">${esc_(o.label)}</span>
-      <span class="fopt__count">${o.count}</span><span class="fopt__check">✓</span></button>`;
-  lista.innerHTML = opt({ valor: '__ALL__', label: f.allLabel, count: total }, actual === '__ALL__', true) +
-    visOpciones_(key).map(o => opt(o, actual === o.valor, false)).join('');
-  lista.querySelectorAll('.fopt').forEach(b => b.addEventListener('click', () => {
-    visSetPill_(key, b.dataset.valor);
-    visCerrarSheet_(); visPintarTodo_();
-  }));
-  sheet.classList.remove('hidden'); sheet.setAttribute('aria-hidden', 'false');
+  /* F7 · H3 (pliego 8.3) — varios valores (js/multi.js). */
+  const base = key === 'asesor' ? visTexto_() : visBaseAsesor_();
+  const de = key === 'asesor' ? visAsesorDe_ : visSponsorDe_;
+  MULTI.abrir({
+    sheet, lista, tituloEl: '#vis-fsheet-title', titulo: f.titulo, todos: f.allLabel, ic: f.ic, total: base.length,
+    opciones: visOpciones_(key), sel: visValPill_(key),
+    contar: vals => vals ? base.filter(r => vals.indexOf(de(r)) >= 0).length : base.length,
+    cerrar: visCerrarSheet_,
+    alAplicar: vals => { visSetPill_(key, vals || '__ALL__'); visPintarTodo_(); }
+  });
 }
 function visCerrarSheet_() {
   const s = visQ_('#vis-fsheet'); if (!s) return;

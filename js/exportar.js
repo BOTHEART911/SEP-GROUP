@@ -97,11 +97,12 @@
         if (COM.filtroPrograma && COM.filtroPrograma !== '__ALL__') out.PROGRAMA = [limpio_(COM.filtroPrograma)];
         if (COM.filtroEstado && COM.filtroEstado !== '__ALL__') out.ESTADO = [COM.filtroEstado];
       } else if (vista === 'contador' && typeof CONTA !== 'undefined' && CONTA) {
-        if (CONTA.filtroAsesor && CONTA.filtroAsesor !== '__ALL__') out.ASESOR = [limpio_(CONTA.filtroAsesor)];
-        if (CONTA.filtroPlan && CONTA.filtroPlan !== '__ALL__') out.TIPO_PLAN = [limpio_(CONTA.filtroPlan)];
+        /* F7 · H3 — los filtros de la vista pueden traer varios valores. */
+        if (CONTA.filtroAsesor && CONTA.filtroAsesor !== '__ALL__') out.ASESOR = [].concat(CONTA.filtroAsesor).map(limpio_);
+        if (CONTA.filtroPlan && CONTA.filtroPlan !== '__ALL__') out.TIPO_PLAN = [].concat(CONTA.filtroPlan).map(limpio_);
       } else if (vista === 'nivel' && typeof NIVE !== 'undefined' && NIVE) {
-        if (NIVE.filtroNivel && NIVE.filtroNivel !== '__ALL__') out.NIVEL = [limpio_(NIVE.filtroNivel)];
-        if (NIVE.filtroEstado && NIVE.filtroEstado !== '__ALL__') out.GRUPO_RESULTADO = [NIVE.filtroEstado];
+        if (NIVE.filtroNivel && NIVE.filtroNivel !== '__ALL__') out.NIVEL = [].concat(NIVE.filtroNivel).map(limpio_);
+        if (NIVE.filtroEstado && NIVE.filtroEstado !== '__ALL__') out.GRUPO_RESULTADO = [].concat(NIVE.filtroEstado);
       }
     } catch (e) { /* si una vista no está cargada, no se hereda nada */ }
     return out;

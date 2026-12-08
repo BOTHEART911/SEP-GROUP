@@ -2140,12 +2140,23 @@ function estPartCargar_(lista){
   if (!Array.isArray(lista) || !lista.length) return;
   const m = {}; lista.forEach(e => { m[e.clave] = e; }); EST_PART.porClave = m;
 }
+/* FASE 7 · H3 (pliego 8.4) — la cita de visa sin contratación es solo un
+   HITO: la fase no avanza y al lado del estado sale la marca «VISA». Con la
+   fase ya en Visa agendada o más adelante, la marca sobra. vc: hito de cita
+   vigente (si no viene, se lee r.vc). */
+const EST_VISA_FASES = ['VISA_AGENDADA', 'DOC_CONSULAR_LISTA', 'EMBAJADA', 'PROCESO_ADMIN', 'VERIF_REDES', 'VISA_NEGADA', 'VISA_APROBADA', 'PROGRAMA_COMPLETADO'];
+function estVisaBadgeHtml_(r, vc){
+  if (!r || !(vc === undefined ? r.vc : vc)) return '';
+  const op = (r.est === 'INACTIVO' || r.est === 'RETIRADO') ? r.estPrev : r.est;
+  if (EST_VISA_FASES.indexOf(op) >= 0) return '';
+  return '<span class="estp__visa" title="Tiene la cita de visa agendada. La fase pasa a Visa agendada cuando quede Contratado.">VISA</span>';
+}
 function estPartHtml_(r){
   const e = r && r.est ? EST_PART.porClave[r.est] : null;
   if (!e) return '';
   const p = r.estPrev ? EST_PART.porClave[r.estPrev] : null;
   return `<div class="estp" style="--estp:${esc_(e.color)}">
-      <span class="estp__chip" title="${esc_(e.activa)}">${e.ic} ${esc_(e.nombre)}</span>
+      <span class="estp__chip" title="${esc_(e.activa)}">${e.ic} ${esc_(e.nombre)}</span>${estVisaBadgeHtml_(r)}
       ${p ? `<span class="estp__prev" title="Punto operativo al que vuelve">${r.est === 'INACTIVO' ? 'vuelve a' : 'estaba en'} ${p.ic} ${esc_(p.nombre)}</span>` : ''}
       <span class="estp__acc" title="Acción futura">➡️ ${esc_(estAccionTxt_(r, e))}</span>
     </div>`;

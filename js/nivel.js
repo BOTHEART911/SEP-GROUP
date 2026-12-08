@@ -136,7 +136,7 @@ function niveRaiz_() {
 function niveVisibles_() {
   let base = niveRaiz_();
   if (NIVE.filtroAsesorProc !== '__ALL__') {
-    base = base.filter(r => niveAsesorDe_(r) === NIVE.filtroAsesorProc);
+    base = base.filter(r => MULTI.pasa(NIVE.filtroAsesorProc, v => niveAsesorDe_(r) === v));   // F7 · H3
   }
   if (NIVE.filtroIndicador && NIVE.filtroIndicador !== 'RETIRADOS') {
     base = base.filter(r => r.indicador === NIVE.filtroIndicador);
@@ -240,55 +240,57 @@ function niveValFiltro_(k) {
   if (k === 'etapa')  return NIVE.filtroEtapa;    // 17/11/2026
   return NIVE.filtroInvitacion;   // AJUSTE 3
 }
+/* FASE 7 · H3 (pliego 8.3) — cada pastilla admite VARIOS valores (O) y
+   se combina con las demás (Y): ya no se borran en cascada. El valor es
+   '__ALL__' o un arreglo; los conteos de cada hoja salen de todos los
+   demás filtros puestos (niveFiltrada_). */
 function niveSetFiltro_(k, v) {
-  /* Cada pastilla reinicia las que van después, igual que ya hacía
-     la de resultado con la de nivel: los conteos de la derecha se
-     calculan sobre lo que dejó la de la izquierda. */
-  if (k === 'asesorProc') {
-    /* Va antes que todas: al cambiar de asesor se reinician las
-       cuatro pastillas de la derecha. */
-    NIVE.filtroAsesorProc = v; NIVE.filtroEstado = '__ALL__'; NIVE.filtroNivel = '__ALL__';
-    NIVE.filtroInvitacion = '__ALL__'; NIVE.filtroOferta = '__ALL__'; NIVE.filtroEtapa = '__ALL__';
-  } else if (k === 'estado') {
-    NIVE.filtroEstado = v; NIVE.filtroNivel = '__ALL__';
-    NIVE.filtroInvitacion = '__ALL__'; NIVE.filtroOferta = '__ALL__'; NIVE.filtroEtapa = '__ALL__';
-  } else if (k === 'nivel') {
-    NIVE.filtroNivel = v; NIVE.filtroInvitacion = '__ALL__'; NIVE.filtroOferta = '__ALL__'; NIVE.filtroEtapa = '__ALL__';
-  } else if (k === 'invitacion') {
-    NIVE.filtroInvitacion = v; NIVE.filtroOferta = '__ALL__'; NIVE.filtroEtapa = '__ALL__';
-  } else if (k === 'oferta') {
-    NIVE.filtroOferta = v; NIVE.filtroEtapa = '__ALL__';
-  } else NIVE.filtroEtapa = v;
+  v = MULTI.norm(v) || '__ALL__';
+  if (k === 'asesorProc') NIVE.filtroAsesorProc = v;
+  else if (k === 'estado') NIVE.filtroEstado = v;
+  else if (k === 'nivel') NIVE.filtroNivel = v;
+  else if (k === 'invitacion') NIVE.filtroInvitacion = v;
+  else if (k === 'oferta') NIVE.filtroOferta = v;
+  else NIVE.filtroEtapa = v;
+}
+const NIVE_FX_VAL = {
+  asesorProc: r => niveAsesorDe_(r), estado: r => r.estado, nivel: r => niveNivelDe_(r),
+  invitacion: r => niveInvDe_(r), oferta: r => niveOfeDe_(r), etapa: r => niveEtapaDe_(r)
+};
+function niveFiltrada_(salvo) {
+  let b = niveRaiz_();
+  if (NIVE.filtroIndicador && NIVE.filtroIndicador !== 'RETIRADOS') b = b.filter(r => r.indicador === NIVE.filtroIndicador);
+  Object.keys(NIVE_FX_VAL).forEach(k => {
+    if (k === salvo) return;
+    const v = MULTI.norm(niveValFiltro_(k)); if (!v) return;
+    b = b.filter(r => v.indexOf(NIVE_FX_VAL[k](r)) >= 0);
+  });
+  return b;
 }
 function niveBaseEstado_() {
   const base = niveVisibles_();   // ENTREGA 5 — retirados · asesor · indicador
-  if (NIVE.filtroEstado === '__ALL__') return base;
-  return base.filter(r => r.estado === NIVE.filtroEstado);
+  return base.filter(r => MULTI.pasa(NIVE.filtroEstado, v => r.estado === v));
 }
 function niveBaseNivel_() {
   const b = niveBaseEstado_();
-  if (NIVE.filtroNivel === '__ALL__') return b;
-  return b.filter(r => niveNivelDe_(r) === NIVE.filtroNivel);
+  return b.filter(r => MULTI.pasa(NIVE.filtroNivel, v => niveNivelDe_(r) === v));
 }
 /* AJUSTE 3 — última capa: con / sin invitación. */
 function niveInvDe_(r) { return r && r.invitacion ? 'SI' : 'NO'; }
 function niveBaseInvitacion_() {
   const b = niveBaseNivel_();
-  if (NIVE.filtroInvitacion === '__ALL__') return b;
-  return b.filter(r => niveInvDe_(r) === NIVE.filtroInvitacion);
+  return b.filter(r => MULTI.pasa(NIVE.filtroInvitacion, v => niveInvDe_(r) === v));
 }
 /* FASE 3.3 · tanda B — última capa: pagó / no pagó la oferta. */
 function niveOfeDe_(r) { return r && r.pagoOferta ? 'SI' : 'NO'; }
 function niveBaseOferta_() {
   const b = niveBaseInvitacion_();
-  if (NIVE.filtroOferta === '__ALL__') return b;
-  return b.filter(r => niveOfeDe_(r) === NIVE.filtroOferta);
+  return b.filter(r => MULTI.pasa(NIVE.filtroOferta, v => niveOfeDe_(r) === v));
 }
 /* 17/11/2026 — última capa: etapa de la oferta. */
 function niveBaseEtapa_() {
   const b = niveBaseOferta_();
-  if (NIVE.filtroEtapa === '__ALL__') return b;
-  return b.filter(r => niveEtapaDe_(r) === NIVE.filtroEtapa);
+  return b.filter(r => MULTI.pasa(NIVE.filtroEtapa, v => niveEtapaDe_(r) === v));
 }
 function niveEstadoDef_(clave) {
   return (NIVE.catalogo?.estados || []).find(e => e.clave === clave) ||
@@ -300,7 +302,7 @@ function niveOpciones_(key) {
   if (key === 'invitacion') {
     /* AJUSTE 3 — siempre se muestran las dos, aunque una vaya en 0:
        así se ve de un vistazo cuántos faltan por invitar. */
-    niveBaseNivel_().forEach(r => { const k = niveInvDe_(r); c[k] = (c[k] || 0) + 1; });
+    niveFiltrada_('invitacion').forEach(r => { const k = niveInvDe_(r); c[k] = (c[k] || 0) + 1; });
     return ['SI', 'NO'].map(k => ({
       valor: k, label: NIVE_INV[k].label, count: c[k] || 0, ic: NIVE_INV[k].ic
     }));
@@ -308,14 +310,14 @@ function niveOpciones_(key) {
   if (key === 'oferta') {
     /* FASE 3.3 · tanda B — igual que la de invitación: las dos siempre
        a la vista, aunque una vaya en cero. */
-    niveBaseInvitacion_().forEach(r => { const k = niveOfeDe_(r); c[k] = (c[k] || 0) + 1; });
+    niveFiltrada_('oferta').forEach(r => { const k = niveOfeDe_(r); c[k] = (c[k] || 0) + 1; });
     return ['SI', 'NO'].map(k => ({
       valor: k, label: NIVE_OFE[k].label, count: c[k] || 0, ic: NIVE_OFE[k].ic
     }));
   }
   if (key === 'etapa') {
     /* 17/11/2026 — las dos siempre a la vista, aunque vayan en cero. */
-    niveBaseOferta_().forEach(r => { const k = niveEtapaDe_(r); if (k) c[k] = (c[k] || 0) + 1; });
+    niveFiltrada_('etapa').forEach(r => { const k = niveEtapaDe_(r); if (k) c[k] = (c[k] || 0) + 1; });
     return ['PEND_APL', 'CONTRATADO'].map(k => ({
       valor: k, label: NIVE_ETAPA[k].label, count: c[k] || 0, ic: NIVE_ETAPA[k].ic
     }));
@@ -323,17 +325,17 @@ function niveOpciones_(key) {
   if (key === 'asesorProc') {
     /* ENTREGA 5 · 3.2 — se cuenta sobre la lista sin el filtro de
        asesor puesto: si no, la pastilla solo se vería a sí misma. */
-    niveRaiz_()
+    niveFiltrada_('asesorProc')
       .forEach(r => { const k = niveAsesorDe_(r); c[k] = (c[k] || 0) + 1; });
     return Object.keys(c).sort((a, b) => a.localeCompare(b))
       .map(k => ({ valor: k, label: k, count: c[k], ic: '🧭' }));
   }
   if (key === 'estado') {
-    niveVisibles_().forEach(r => { c[r.estado] = (c[r.estado] || 0) + 1; });
+    niveFiltrada_('estado').forEach(r => { c[r.estado] = (c[r.estado] || 0) + 1; });
     return (NIVE.catalogo?.estados || []).filter(e => c[e.clave])
       .map(e => ({ valor: e.clave, label: e.label, count: c[e.clave], color: e.color }));
   }
-  niveBaseEstado_().forEach(r => { const k = niveNivelDe_(r); c[k] = (c[k] || 0) + 1; });
+  niveFiltrada_('nivel').forEach(r => { const k = niveNivelDe_(r); c[k] = (c[k] || 0) + 1; });
   /* Los niveles se listan en el orden de la escala (de menor a mayor
      puntaje), no alfabético: así se leen como una regla. */
   const orden = (NIVE.catalogo?.escala || []).map(e => e.nivel);
@@ -345,22 +347,8 @@ function niveOpciones_(key) {
     return ia - ib;
   }).map(k => ({ valor: k, label: k, count: c[k], ic: '🗣️' }));
 }
-function niveTotalFiltro_(k) {
-  if (k === 'asesorProc') return niveRaiz_().length;
-  if (k === 'estado') return niveVisibles_().length;
-  if (k === 'nivel')  return niveBaseEstado_().length;
-  if (k === 'oferta') return niveBaseInvitacion_().length;   // FASE 3.3 · tanda B
-  if (k === 'etapa')  return niveBaseOferta_().length;       // 17/11/2026
-  return niveBaseNivel_().length;                       // AJUSTE 3
-}
-function niveConteoPill_(k) {
-  if (k === 'asesorProc') return niveVisibles_().length;
-  if (k === 'estado') return niveBaseEstado_().length;
-  if (k === 'nivel')  return niveBaseNivel_().length;
-  if (k === 'oferta') return niveBaseOferta_().length;       // FASE 3.3 · tanda B
-  if (k === 'etapa')  return niveBaseEtapa_().length;        // 17/11/2026
-  return niveBaseInvitacion_().length;                  // AJUSTE 3
-}
+function niveTotalFiltro_(k) { return niveFiltrada_(k).length; }        // F7 · H3: todos los demás filtros
+function niveConteoPill_(k) { return niveFiltrada_(null).length; }        // F7 · H3: lo que queda en pantalla
 
 function renderNiveFiltros_() {
   const cont = document.querySelector('#nive-filters'); if (!cont) return;
@@ -369,8 +357,9 @@ function renderNiveFiltros_() {
     document.querySelector('#nfp-' + f.key)?.addEventListener('click', () => abrirNiveSheet_(f.key)));
 }
 function nivePillHtml_(f) {
-  const val = niveValFiltro_(f.key);
-  const on = val !== '__ALL__';
+  const vals = MULTI.norm(niveValFiltro_(f.key));          // F7 · H3 — uno o varios
+  const val = vals ? vals[0] : '__ALL__';
+  const on = !!vals;
   let label = f.allLabel, color = f.color, ic = `<span class="fpill__ic">${f.ic}</span>`;
   if (on) {
     if (f.key === 'estado') {
@@ -389,9 +378,10 @@ function nivePillHtml_(f) {
       label = d.label; color = d.color;
       ic = `<span class="fpill__ic">${d.ic}</span>`;
     } else label = val;
+    if (vals.length > 1) { label += ' +' + (vals.length - 1); color = f.color; }
   }
   return `<button class="fpill ${on ? 'is-on' : ''}" id="nfp-${f.key}" style="--fp:${color}"
-      title="${esc_(on ? val : f.allLabel)}" aria-haspopup="dialog">
+      title="${esc_(on ? vals.join(', ') : f.allLabel)}" aria-haspopup="dialog">
     ${ic}<span class="fpill__label">${esc_(label)}</span>
     <span class="fpill__count">${niveConteoPill_(f.key)}</span>
     <svg class="fpill__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -403,18 +393,15 @@ function abrirNiveSheet_(key) {
   const sheet = document.querySelector('#nive-fsheet'), lista = document.querySelector('#nive-fsheet-list');
   if (!sheet || !lista) return;
   NIVE.sheetKey = key;
-  document.querySelector('#nive-fsheet-title').textContent = f.titulo;
-
-  const actual = niveValFiltro_(key);
-  let html = niveOptHtml_({ valor: '__ALL__', label: f.allLabel, count: niveTotalFiltro_(key), ic: f.ic }, actual === '__ALL__', true);
-  niveOpciones_(key).forEach(o => { html += niveOptHtml_(o, actual === o.valor, false); });
-  lista.innerHTML = html; lista.scrollTop = 0;
-
-  lista.querySelectorAll('.fopt').forEach(b => b.addEventListener('click', () => {
-    niveSetFiltro_(key, b.dataset.valor);
-    cerrarNiveSheet_(); renderNiveFiltros_(); renderNiveCards_();
-  }));
-  sheet.classList.remove('hidden'); sheet.setAttribute('aria-hidden', 'false');
+  /* F7 · H3 (pliego 8.3) — varios valores (js/multi.js). */
+  const base = niveFiltrada_(key), de = NIVE_FX_VAL[key];
+  MULTI.abrir({
+    sheet, lista, tituloEl: '#nive-fsheet-title', titulo: f.titulo, todos: f.allLabel, ic: f.ic, total: base.length,
+    opciones: niveOpciones_(key), sel: niveValFiltro_(key),
+    contar: vals => vals ? base.filter(r => vals.indexOf(de(r)) >= 0).length : base.length,
+    cerrar: cerrarNiveSheet_,
+    alAplicar: vals => { niveSetFiltro_(key, vals); renderNiveFiltros_(); renderNiveCards_(); }
+  });
 }
 function niveOptHtml_(o, sel, esAll) {
   const ic = o.color ? `<span class="fopt__dot" style="background:${o.color}"></span>`
@@ -453,7 +440,8 @@ function renderNiveResumen_() {
   cont.innerHTML = html;
 
   cont.querySelectorAll('[data-estado]').forEach(b => b.addEventListener('click', () => {
-    niveSetFiltro_('estado', NIVE.filtroEstado === b.dataset.estado ? '__ALL__' : b.dataset.estado);
+    const ya = MULTI.norm(NIVE.filtroEstado);
+    niveSetFiltro_('estado', (ya && ya.length === 1 && ya[0] === b.dataset.estado) ? '__ALL__' : [b.dataset.estado]);
     renderNiveFiltros_(); renderNiveCards_();
   }));
 

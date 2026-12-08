@@ -3,6 +3,28 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H3 — OPERACIÓN A (07/12/2026 · 3). Pliego, sección 8.
+ *   · Sponsor SELECCIONADO (oferta elegida sin contratar) y DEFINITIVO
+ *     (contratado), cada uno con su etiqueta; la ficha del Contador trae
+ *     la historia del sponsor. Filtros «Sponsor» y «Sponsor confirmado»
+ *     en Contador, Seguimiento y Estadísticas.
+ *   · La cita de visa sin contratación ya no mueve la fase: queda el hito
+ *     y la marca «VISA» junto al estado (backend, Estados.gs).
+ *   · Todos los filtros de Contador, Participantes, Visas, Seguimiento y
+ *     Estadísticas admiten varios valores (O dentro, Y entre filtros);
+ *     el Excel lleva lo filtrado (pieza única js/multi.js).
+ *   · Contador: indicadores por HITO que filtran (Pendiente pago final,
+ *     Oferta elegida, Contratados, Visa agendada); Pendiente pago final
+ *     ordena por fecha de contratación. Filtros nuevos: plan del
+ *     programa, oferta elegida, visa agendada. Botón Notas en cada
+ *     tarjeta y en la ficha (notas propias, con usuario y fecha).
+ *   · Visas: Contratados por hito e indicadores Entrevista consular,
+ *     Visa negada y Proceso administrativo. Estadísticas: visas por hito.
+ *   Archivos: js/multi.js y css/multi.css (nuevos), css/operacion.css
+ *   (nuevo), js/contador.js, js/nivel.js, js/visas.js, js/seguimiento.js,
+ *   js/estadisticas.js, js/capa-11-insights.js, js/exportar.js, app.js,
+ *   index.html, version.js, sw.js (caché v83).
+ *
  * FASE 7 · H2 — MIS BOTS (07/12/2026 · 2).
  *   · Mensaje de prueba en cada bot (Comercial y Procesos), como Mi bot de
  *     ADMIN-FLANDES: un WhatsApp real y corto para comprobar que envía.
@@ -1046,4 +1068,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.07.02";
+var APP_VERSION = "2026.12.07.03";

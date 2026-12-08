@@ -1,0 +1,27 @@
+/* ============================================================
+ * SEP GROUP — FILTROS DE SELECCIÓN MÚLTIPLE (Fase 7 · H3)
+ * Sobre la hoja inferior de siempre (.fsheet / .fopt): casilla por
+ * opción y un pie fijo con Quitar y Aplicar. Solo transform y opacidad.
+ * ============================================================ */
+.msel__ayuda { margin: 0 4px 6px; font-size: .76rem; color: var(--text-soft); line-height: 1.35; }
+.msel__op { gap: 10px; }
+.msel__box { flex: none; color: var(--text-soft); }
+.msel__tick { opacity: 0; transition: opacity .14s ease; }
+.msel__op.is-sel .msel__box { color: var(--primary); }
+.msel__op.is-sel .msel__tick { opacity: 1; }
+.msel__pie {
+  position: sticky; bottom: -18px; margin: 8px -12px -18px; padding: 12px 14px calc(12px + var(--safe-bottom, 0px));
+  display: flex; gap: 10px; background: var(--bg-card); border-top: 1px solid var(--border);
+}
+.msel__limpiar, .msel__aplicar {
+  min-height: 46px; border-radius: var(--r-lg); font-weight: 800; font-size: .88rem; cursor: pointer;
+  transition: transform .15s cubic-bezier(.2,.8,.2,1), opacity .15s;
+}
+.msel__limpiar { flex: 0 0 auto; padding: 0 18px; background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border); }
+.msel__limpiar:disabled { opacity: .45; cursor: default; }
+.msel__aplicar { flex: 1 1 auto; padding: 0 16px; background: var(--primary); color: #fff; border: 0; }
+.msel__limpiar:active:not(:disabled), .msel__aplicar:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .msel__tick, .msel__limpiar, .msel__aplicar { transition: none; } }
+/* Modo oscuro: --primary es claro; el texto del botón va oscuro (4,5:1). */
+html[data-tema="oscuro"] .msel__aplicar { color: #0b1220; }
+html[data-tema="oscuro"] .msel__op.is-sel { background: rgba(159, 182, 216, .16); border-color: rgba(159, 182, 216, .45); }

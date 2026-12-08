@@ -121,7 +121,7 @@ async function segExcel_(btn) {
     const fil = [];
     if (SEG.texto) fil.push('Búsqueda: ' + SEG.texto);
     if (SEG.esp) fil.push('Lista de Estadísticas: ' + SEG.esp.l);
-    SEG_PILLS.forEach(p => { if (SEG.filtros[p.k] !== undefined) fil.push(p.tit + ': ' + SEG.filtros[p.k]); });
+    SEG_PILLS.forEach(p => { if (SEG.filtros[p.k] !== undefined) fil.push(p.tit + ': ' + MULTI.texto(SEG.filtros[p.k])); });   // F7 · H3 multiselección
     if (segRangoOn_(SEG.rango)) fil.push(segRangoTxt_(SEG.rango) + ' (incluye ambas)');
     if (typeof TEMP !== 'undefined' && TEMP.etiqueta) fil.push('Temporada: ' + TEMP.etiqueta());
     const est = r => { const e = segEst_(r); return e ? e.nombre : 'Sin estado'; };
@@ -132,7 +132,7 @@ async function segExcel_(btn) {
       { t: 'Asesor comercial', v: r => r.ase }, { t: 'Asesor de Procesos', v: r => r.aseP },
       { t: 'Estado', v: est, ancho: 22 }, { t: 'Acción futura', v: r => { const e = segEst_(r); return e ? segAccion_(r, e) : ''; }, ancho: 30 },
       { t: 'Proceso', v: r => r.ret ? 'Retirado' : r.pro }, { t: 'Plan', v: r => r.plan }, { t: 'Nivel de inglés', v: r => r.niv },
-      { t: 'Sponsor', v: r => r.spo }, { t: 'Empleador', v: r => r.emp }, { t: 'Última actualización', v: r => segFecha_(r.act) }
+      { t: 'Sponsor definitivo', v: r => segSpoConf_(r) }, { t: 'Sponsor seleccionado (sin contratar)', v: r => r.spS || '' }, { t: 'Empleador', v: r => r.emp }, { t: 'Última actualización', v: r => segFecha_(r.act) }
     ].concat(hs.map((h, i) => ({ t: h.l, v: r => { const x = SEG_VAL[(r.h || '').charAt(i) || '0']; return x ? x.t : ''; }, ancho: 16 })));
     /* Valores: solo llegan a los roles financieros (el servidor decide). */
     if (l.some(r => r.$ !== undefined)) {
@@ -243,6 +243,9 @@ const SEG_VAL = {
 function segHitos_() { return (SEG.catalogo && SEG.catalogo.hitos) || []; }
 function segBloques_() { return (SEG.catalogo && SEG.catalogo.bloques) || []; }
 function segHito_(r, i) { return (r.h || '').charAt(i) || '0'; }
+/* F7 · H3 (8.4) — hito «Cita agendada» del Panel de Visas (vigente). */
+function segHitoK_(r, k) { const i = segHitos_().findIndex(h => h.k === k); return i >= 0 ? segHito_(r, i) : '0'; }
+function segVc_(r) { const i = segHitos_().findIndex(h => h.k === 'CITA'); return i >= 0 && segHito_(r, i) === '1'; }
 function segAvance_(r) {
   const h = r.h || ''; let si = 0, de = 0;
   for (let i = 0; i < h.length; i++) { if (h[i] === '-') continue; de++; if (h[i] === '1') si++; }
@@ -267,7 +270,14 @@ const SEG_PILLS = [
   { k: 'aseP', ic: '🧭', color: '#7c3aed', all: 'Asesor procesos',  tit: 'Asesor de Procesos',      v: r => segTxt_(r.aseP) || SEG_SIN },
   { k: 'est',  ic: '📍', color: '#0f766e', all: 'Estado',   tit: 'Estado actual',           v: r => { const e = segEst_(r); return e ? e.nombre : 'Sin estado'; } },
   { k: 'acc',  ic: '➡️', color: '#0369a1', all: 'Acción futura',       tit: 'Acción futura',           v: r => { const e = segEst_(r); return e ? segAccion_(r, e) : SEG_SIN; } },
-  { k: 'spo',  ic: '🏢', color: '#0d9488', all: 'Sponsor',  tit: 'Sponsor',                 v: r => segTxt_(r.spo) || SEG_SIN },
+  /* FASE 7 · H3 (pliego 8.1) — «Sponsor» incluye la oferta elegida aún sin
+     contratar; «Sponsor confirmado» solo a quien tiene la contratación vigente. */
+  { k: 'spo',  ic: '🏢', color: '#0d9488', all: 'Sponsor',  tit: 'Sponsor (seleccionado o confirmado)', v: r => segTxt_(r.spS) || segTxt_(r.spo) || SEG_SIN },
+  { k: 'spc',  ic: '🤝', color: '#15803d', all: 'Sponsor confirmado', tit: 'Sponsor confirmado (contratado)', v: r => segSpoConf_(r) || SEG_SIN_CONTR },
+  /* F7 · H3 (8.4) — hitos separados de la fase: Oferta elegida, Contratado y Visa agendada. */
+  { k: 'hofe', ic: '💼', color: '#2563eb', all: 'Oferta elegida', tit: 'Hito oferta elegida', v: r => segHitoK_(r, 'OFERTA') === '1' ? 'Oferta elegida: Sí' : 'Oferta elegida: No' },
+  { k: 'hcon', ic: '🤝', color: '#15803d', all: 'Contratado', tit: 'Hito contratado', v: r => segHitoK_(r, 'CONTRATADO') === '1' ? 'Contratado: Sí' : 'Contratado: No' },
+  { k: 'hvis', ic: '🗓️', color: '#d97706', all: 'Visa agendada', tit: 'Hito visa agendada (cita)', v: r => segVc_(r) ? 'Visa agendada: Sí' : 'Visa agendada: No' },
   { k: 'emp',  ic: '💼', color: '#1d4ed8', all: 'Empleador',           tit: 'Empleador',               v: r => segTxt_(r.emp) || SEG_SIN },
   { k: 'plan', ic: '🎯', color: '#b45309', all: 'Plan',   tit: 'Plan del programa',       v: r => segTxt_(r.plan) || SEG_SIN },
   { k: 'niv',  ic: '🗣️', color: '#0891b2', all: 'Nivel inglés',     tit: 'Nivel de Inglés',         v: r => segTxt_(r.niv) || 'Sin test' },
@@ -278,6 +288,10 @@ const SEG_PILLS = [
   { k: 'rifa', ic: '🎟️', color: '#c026d3', all: 'Rifa 72 h',           tit: 'Elegible para rifa',      v: segRifa_ }
 ];
 function segPill_(k) { return SEG_PILLS.find(p => p.k === k); }
+/* F7 · H3 — sponsor definitivo: el de la oferta contratada (sin la marca spoC,
+   que es el que solo digitó el Contador sin oferta). */
+const SEG_SIN_CONTR = 'Sin contratar';
+function segSpoConf_(r) { return (r && r.spo && !r.spoC) ? segTxt_(r.spo) : ''; }
 
 /* Base con TODOS los filtros menos `salvo` (para contar opciones). */
 /* 5.5-D — el buscador entra a la base: el número de cada pastilla y de
@@ -285,7 +299,7 @@ function segPill_(k) { return SEG_PILLS.find(p => p.k === k); }
 function segTextoOk_(r, q) {
   return segNorm_(r.nom + ' ' + r.ape).includes(q) || String(r.doc || '').includes(q) ||
     String(r.tel || '').includes(q) || segNorm_(r.cor).includes(q) || String(r.n) === q ||
-    segNorm_(r.emp).includes(q) || segNorm_(r.spo).includes(q);
+    segNorm_(r.emp).includes(q) || segNorm_(r.spo).includes(q) || segNorm_(r.spS).includes(q);
 }
 function segBase_(salvo) {
   let l = SEG.registros;
@@ -294,10 +308,10 @@ function segBase_(salvo) {
   if (SEG.esp && SEG.esp.set) l = l.filter(r => SEG.esp.set.has(Number(r.n)));
   SEG_PILLS.forEach(p => {
     if (p.k === salvo) return;
-    const val = SEG.filtros[p.k];
-    if (val === undefined) return;
-    const ex = (p.extra || []).find(x => x.valor === val);   // 18/11 — opción que suma varias
-    l = l.filter(r => ex ? ex.ok(r) : p.v(r) === val);
+    const vals = MULTI.norm(SEG.filtros[p.k]);                // F7 · H3 — varios valores (O)
+    if (!vals) return;
+    const oks = vals.map(val => { const ex = (p.extra || []).find(x => x.valor === val); return ex ? ex.ok : (r => p.v(r) === val); });   // 18/11 — opción que suma varias
+    l = l.filter(r => oks.some(ok => ok(r)));
   });
   if (salvo !== 'rango' && segRangoOn_(SEG.rango)) l = l.filter(r => segFinsEnRango_(r, SEG.rango));   // 17/11
   return l;
@@ -335,8 +349,8 @@ function segPintarPills_() {
     SEG_PILLS.map(f => {
     const val = SEG.filtros[f.k], on = val !== undefined;
     return `<button class="fpill ${on ? 'is-on' : ''}" data-segp="${f.k}" style="--fp:${f.color}" aria-haspopup="dialog"
-        title="${esc_(f.tit)}">
-      <span class="fpill__ic">${f.ic}</span><span class="fpill__label">${esc_(on ? val : f.all)}</span>
+        title="${esc_(on ? f.tit + ': ' + MULTI.texto(val) : f.tit)}">
+      <span class="fpill__ic">${f.ic}</span><span class="fpill__label">${esc_(MULTI.etiqueta(val, f.all))}</span>
       <span class="fpill__count">${nVis}</span>
       <svg class="fpill__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </button>`;
@@ -363,20 +377,16 @@ function segAbrirSheet_(k) {
   const f = segPill_(k); if (!f) return;
   const sheet = segQ_('#seg-fsheet'), lista = segQ_('#seg-fsheet-list');
   if (!sheet || !lista) return;
-  segQ_('#seg-fsheet-title').textContent = 'Filtrar por ' + f.tit;
-  const actual = SEG.filtros[k];
-  const total = segBase_(k).length;
-  const opt = (valor, label, n, sel, all) => `<button class="fopt ${sel ? 'is-sel' : ''} ${all ? 'is-all' : ''}" data-valor="${esc_(valor)}"${all ? ' data-all="1"' : ''}>
-      <span class="fopt__ic">${f.ic}</span><span class="fopt__label">${esc_(label)}</span>
-      <span class="fopt__count">${n}</span><span class="fopt__check">✓</span></button>`;
-  lista.innerHTML = opt('', f.all, total, actual === undefined, true) +
-    segOpciones_(k).map(o => opt(o.valor, o.valor, o.count, actual === o.valor, false)).join('');
-  lista.onclick = e => {
-    const b = e.target.closest('.fopt'); if (!b) return;
-    if (b.dataset.all) delete SEG.filtros[k]; else SEG.filtros[k] = b.dataset.valor;
-    segCerrarSheet_(); segPintarPills_(); segPintarTabla_();
-  };
-  sheet.classList.remove('hidden'); sheet.setAttribute('aria-hidden', 'false');
+  /* F7 · H3 (pliego 8.3) — varios valores por filtro (pieza única js/multi.js). */
+  const base = segBase_(k);
+  MULTI.abrir({
+    sheet, lista, tituloEl: '#seg-fsheet-title', titulo: 'Filtrar por ' + f.tit, todos: f.all, ic: f.ic, total: base.length,
+    opciones: segOpciones_(k).map(o => ({ valor: o.valor, label: o.valor, count: o.count })),
+    sel: SEG.filtros[k],
+    contar: vals => { const prev = SEG.filtros[k]; if (vals) SEG.filtros[k] = vals; else delete SEG.filtros[k]; const n = segBase_(null).length; if (prev === undefined) delete SEG.filtros[k]; else SEG.filtros[k] = prev; return n; },
+    cerrar: segCerrarSheet_,
+    alAplicar: vals => { if (vals) SEG.filtros[k] = vals; else delete SEG.filtros[k]; segPintarPills_(); segPintarTabla_(); }
+  });
 }
 function segCerrarSheet_() {
   const s = segQ_('#seg-fsheet'); if (!s) return;
@@ -398,6 +408,7 @@ function segEstadoHtml_(r) {
   if (!e) return '<span class="seg-sinest">Sin estado · falta el comprobante de inscripción</span>';
   const p = r.estPrev && EST_PART.porClave[r.estPrev];
   return `<span class="seg-est" style="--e:${esc_(e.color)}">${e.ic} ${esc_(e.nombre)}</span>` +
+    (typeof estVisaBadgeHtml_ === 'function' ? estVisaBadgeHtml_(r, segVc_(r)) : '') +   // F7 · H3 (8.4)
     (p ? `<span class="seg-prev">${r.est === 'INACTIVO' ? 'vuelve a' : 'estaba en'} ${esc_(p.nombre)}</span>` : '') +
     `<span class="seg-acc">➡️ ${esc_(segAccion_(r, e))}</span>`;
 }
@@ -439,7 +450,8 @@ function segCardHtml_(r) {
       ${chip('🪪', r.doc, 'Identificación')}${chip('📱', r.tel, 'Teléfono')}${chip('✉️', r.cor, 'Correo')}
       ${chip('👤', r.ase, 'Asesor comercial')}${chip('🧭', r.aseP, 'Asesor de Procesos')}
       ${r.niv ? `<span title="Nivel de Inglés">🗣️ ${esc_(r.niv)}${r.pun !== '' && r.pun != null ? ' · ' + esc_(r.pun) : ''}</span>` : ''}
-      ${r.spo ? `<span title="${r.spoC ? 'Sin oferta: sponsor que registró el Contador' : 'Sponsor'}">🏢 ${esc_(r.spo)}${r.spoC ? ' <small>(Contador)</small>' : ''}</span>` : ''}
+      ${r.spo ? `<span title="${r.spoC ? 'Sin oferta: sponsor que registró el Contador' : 'Sponsor definitivo (oferta contratada)'}">🏢 ${esc_(r.spo)}${r.spoC ? ' <small>(Contador)</small>' : ' <small>(definitivo)</small>'}</span>` : ''}
+      ${r.spS ? `<span title="Sponsor de la oferta elegida, todavía sin contratar">📌 ${esc_(r.spS)} <small>(seleccionado)</small></span>` : ''}
       ${chip('💼', r.emp, 'Empleador')}
       ${r.plan ? `<span class="seg-plan">🎯 ${esc_(r.plan)}</span>` : ''}
       ${typeof procesoChipHtml_ === 'function' ? procesoChipHtml_(r.pro, r.ret) : ''}

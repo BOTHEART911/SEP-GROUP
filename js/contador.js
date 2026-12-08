@@ -31,6 +31,9 @@
 const CONTA = {
   registros: [], catalogo: null, actual: null, sheetKey: null,
   filtroAsesor: '__ALL__', filtroEtapa: '__ALL__', filtroPlan: '__ALL__', filtroAseP: '__ALL__', filtroContr: '__ALL__',
+  /* F7 · H3 — filtros nuevos (cada uno '__ALL__' o un arreglo) y el modo
+     «Pendiente pago final» del indicador. */
+  filtroPprog: '__ALL__', filtroOe: '__ALL__', filtroVc: '__ALL__', filtroSpo: '__ALL__', filtroSpc: '__ALL__', ppf: false,
   filtroTexto: '', cargado: false,
   zonaActiva: null,           // FASE 5 — última zona de archivo usada (para el pegado)
   /* FASE 4 · ENTREGA 5 (punto 2.2) — la vista principal muestra
@@ -41,16 +44,6 @@ const CONTA = {
 
 const CONTA_SIN_ASESOR = '— Sin asesor —';
 const CONTA_SIN_PLAN   = '— Sin plan —';
-
-const CONTA_FILTROS = [
-  { key: 'asesor', allLabel: 'Todos los asesores', titulo: 'Filtrar por asesor', ic: '👤', color: '#263143' },
-  { key: 'etapa',  allLabel: 'Todas las etapas',   titulo: 'Filtrar por etapa',  ic: '🧭', color: '#0891b2' },
-  { key: 'plan',   allLabel: 'Todos los planes',   titulo: 'Filtrar por plan',   ic: '🎯', color: '#263143' },
-  /* 17/11/2026 (punto 19) — Asesor de Procesos, con «Sin asesor». */
-  { key: 'aseP',   allLabel: 'Todos los asesores de Procesos', titulo: 'Filtrar por Asesor de Procesos', ic: '🧭', color: '#7c3aed' },
-  /* 18/11/2026 (Javier) — por HITO cumplido, no por estado actual. */
-  { key: 'contr',  allLabel: 'Contratación: todos', titulo: 'Filtrar por hito de contratación', ic: '✅', color: '#15803d' }
-];
 
 /* ============================================================
    ENTRADA
@@ -103,7 +96,11 @@ async function recargarContador_(silencioso) {
 }
 
 /* ============================================================
-   FILTROS EN CASCADA (mismas pastillas que Comercial)
+   FILTROS — FASE 7 · H3 (pliego 8.1 a 8.3)
+   Cada pastilla admite VARIOS valores (O dentro del filtro) y se combina
+   con las demás (Y). Ya no se borran en cascada: el número de cada opción
+   sale de todos los demás filtros puestos (contaFiltrada_). Todo local.
+   El valor de cada filtro es '__ALL__' o un arreglo (MULTI, js/multi.js).
    ============================================================ */
 function contaAsesorDe_(r) { return String(r.asesor || '').trim() || CONTA_SIN_ASESOR; }
 function contaPlanDe_(r)   { return String(r.tipoPlan || '').trim() || CONTA_SIN_PLAN; }
@@ -117,29 +114,65 @@ function contaFechaCorta_(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '');
 }
 function contaAsePDe_(r)   { return String(r.asesorProcesos || '').trim() || CONTA_SIN_ASEP; }
+/* F7 · H3 — hitos y sponsors. */
+const CONTA_OE  = { SI: 'Oferta elegida: Sí', NO: 'Oferta elegida: No' };
+const CONTA_VC  = { SI: 'Visa agendada: Sí',  NO: 'Visa agendada: No' };
+const CONTA_SIN_SPO = 'Sin oferta elegida', CONTA_SIN_SPC = 'Sin contratar', CONTA_SIN_PPROG = '— Sin plan del programa —';
+function contaPprogDe_(r) { return String(r.planPrograma || '').trim() || CONTA_SIN_PPROG; }
+function contaOeDe_(r)  { return (r.oe || r.contr) ? CONTA_OE.SI : CONTA_OE.NO; }
+function contaVcDe_(r)  { return r.vc ? CONTA_VC.SI : CONTA_VC.NO; }
+/* Sponsor (8.1): el de la oferta elegida aún sin contratar o el definitivo
+   del contratado. Un sponsor digitado sin oferta no cuenta como elegido. */
+function contaSpoDe_(r) { return String(r.spS || (r.contr ? r.sponsor : '') || '').trim() || CONTA_SIN_SPO; }
+/* Sponsor confirmado (8.1): solo con el hito Contratado vigente. */
+function contaSpcDe_(r) { return (r.contr && String(r.sponsor || '').trim()) ? String(r.sponsor).trim() : CONTA_SIN_SPC; }
+function contaFinanciado_(r) { return /financ/i.test(String(r.tipoPlan || '') + ' ' + String(r.planPrograma || '')); }
+/* 8.2 — Pendiente pago final: contratación vigente y pago total del
+   programa sin confirmar; el plan Financiado no paga completo antes de viajar. */
+function contaPpf_(r) { return !!r.contr && !r.pagoTotal && !contaFinanciado_(r); }
+/* Fecha de contratación (RESULTADO_FECHA de la oferta aprobada) → número para ordenar. */
+function contaFechaContrNum_(r) {
+  const s = String((r.ofertaConfirmada && r.ofertaConfirmada.fecha) || '');
+  let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+  if (m) return Number(m[3] + String(m[2]).padStart(2, '0') + String(m[1]).padStart(2, '0') + String(m[4] || 0).padStart(2, '0') + (m[5] || '00') + (m[6] || '00'));
+  m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+  if (m) return Number(m[1] + m[2] + m[3] + (m[4] || '00') + (m[5] || '00') + (m[6] || '00'));
+  return 0;
+}
+function contaFechaContrTxt_(r) {
+  const s = String((r.ofertaConfirmada && r.ofertaConfirmada.fecha) || '');
+  const m = /^(\d{1,2}\/\d{1,2}\/\d{4})/.exec(s) || /^(\d{4}-\d{2}-\d{2})/.exec(s);
+  return m ? (m[1].indexOf('-') > 0 ? contaFechaCorta_(m[1]) : m[1]) : '';
+}
 
-function contaValFiltro_(k) {
-  return k === 'asesor' ? CONTA.filtroAsesor : k === 'etapa' ? CONTA.filtroEtapa
-       : k === 'aseP' ? CONTA.filtroAseP : k === 'contr' ? CONTA.filtroContr : CONTA.filtroPlan;
-}
-/* Cambiar un nivel superior reinicia los de abajo (evita filtros huérfanos). */
-function contaSetFiltro_(k, v) {
-  if (k === 'asesor') { CONTA.filtroAsesor = v; CONTA.filtroEtapa = '__ALL__'; CONTA.filtroPlan = '__ALL__'; CONTA.filtroAseP = '__ALL__'; CONTA.filtroContr = '__ALL__'; }
-  else if (k === 'etapa') { CONTA.filtroEtapa = v; CONTA.filtroPlan = '__ALL__'; CONTA.filtroAseP = '__ALL__'; CONTA.filtroContr = '__ALL__'; }
-  else if (k === 'plan') { CONTA.filtroPlan = v; CONTA.filtroAseP = '__ALL__'; CONTA.filtroContr = '__ALL__'; }
-  else if (k === 'aseP') { CONTA.filtroAseP = v; CONTA.filtroContr = '__ALL__'; }
-  else CONTA.filtroContr = v;
-}
+const CONTA_FILTROS = [
+  { key: 'asesor', prop: 'filtroAsesor', val: contaAsesorDe_, allLabel: 'Todos los asesores', titulo: 'Filtrar por asesor', ic: '👤', color: '#263143', sinAl: CONTA_SIN_ASESOR },
+  { key: 'etapa',  prop: 'filtroEtapa',  val: r => r.etapa, allLabel: 'Todas las etapas', titulo: 'Filtrar por etapa', ic: '🧭', color: '#0891b2' },
+  { key: 'plan',   prop: 'filtroPlan',   val: contaPlanDe_, allLabel: 'Todos los planes', titulo: 'Filtrar por plan', ic: '🎯', color: '#263143', sinAl: CONTA_SIN_PLAN },
+  { key: 'pprog',  prop: 'filtroPprog',  val: contaPprogDe_, allLabel: 'Plan del programa', titulo: 'Filtrar por plan del programa', ic: '📦', color: '#475569', sinAl: CONTA_SIN_PPROG },
+  /* 17/11/2026 (punto 19) — Asesor de Procesos, con «Sin asesor». */
+  { key: 'aseP',   prop: 'filtroAseP',   val: contaAsePDe_, allLabel: 'Todos los asesores de Procesos', titulo: 'Filtrar por Asesor de Procesos', ic: '🧭', color: '#7c3aed', sinAl: CONTA_SIN_ASEP },
+  /* F7 · H3 (8.2 y 8.4) — hitos separados de la etapa. */
+  { key: 'oe',     prop: 'filtroOe',     val: contaOeDe_, ops: [CONTA_OE.SI, CONTA_OE.NO], allLabel: 'Oferta elegida', titulo: 'Filtrar por hito: oferta elegida', ic: '💼', color: '#2563eb' },
+  /* 18/11/2026 (Javier) — por HITO cumplido, no por estado actual. */
+  { key: 'contr',  prop: 'filtroContr',  val: contaContrDe_, ops: [CONTA_CONTR.SI, CONTA_CONTR.NO], allLabel: 'Contratación: todos', titulo: 'Filtrar por hito de contratación', ic: '✅', color: '#15803d' },
+  { key: 'vc',     prop: 'filtroVc',     val: contaVcDe_, ops: [CONTA_VC.SI, CONTA_VC.NO], allLabel: 'Visa agendada', titulo: 'Filtrar por hito: visa agendada', ic: '🗓️', color: '#d97706' },
+  /* F7 · H3 (8.1) — Sponsor (elegido o contratado) y Sponsor confirmado. */
+  { key: 'spo',    prop: 'filtroSpo',    val: contaSpoDe_, allLabel: 'Sponsor', titulo: 'Filtrar por sponsor (elegido o contratado)', ic: '🏢', color: '#0d9488', sinAl: CONTA_SIN_SPO },
+  { key: 'spc',    prop: 'filtroSpc',    val: contaSpcDe_, allLabel: 'Sponsor confirmado', titulo: 'Filtrar por sponsor confirmado (contratado)', ic: '🤝', color: '#166534', sinAl: CONTA_SIN_SPC }
+];
+function contaFiltroDef_(k) { return CONTA_FILTROS.find(f => f.key === k); }
+function contaValFiltro_(k) { const f = contaFiltroDef_(k); return f ? (CONTA[f.prop] === undefined ? '__ALL__' : CONTA[f.prop]) : '__ALL__'; }
+function contaSetFiltro_(k, v) { const f = contaFiltroDef_(k); if (f) CONTA[f.prop] = MULTI.norm(v) || '__ALL__'; }
+function contaLimpiarFiltros_() { CONTA_FILTROS.forEach(f => { CONTA[f.prop] = '__ALL__'; }); CONTA.ppf = false; }
 /* FASE 4 · ENTREGA 5 · 2.2 — la raíz de TODOS los filtros. Los
    retirados salen de la vista principal (ruido visual) y se ven
-   aparte. Al ponerse aquí, y no en cada pastilla, los conteos de las
-   tres pastillas y del resumen cuadran solos. */
+   aparte. */
 function contaVisibles_() {
   return CONTA.registros.filter(r => !!r.retirado === !!CONTA.verRetirados);
 }
-/* 5.5-D — el buscador entra a la cascada: el número de cada pastilla y
-   de cada opción es exactamente lo que queda en pantalla. Los KPIs del
-   resumen siguen sobre contaVisibles_ (totales de la temporada). */
+/* 5.5-D — el buscador entra a la base: el número de cada pastilla y de
+   cada opción es exactamente lo que queda en pantalla. */
 function contaTexto_() {
   const txt = contaNormBusq_(String(CONTA.filtroTexto || '').trim());
   const base = contaVisibles_();
@@ -149,101 +182,77 @@ function contaTexto_() {
     String(r.documento || '').includes(txt) ||
     String(r.whatsapp || '').includes(txt) ||
     String(r.n).includes(txt) ||
-    contaNormBusq_(r.correo).includes(txt));
+    contaNormBusq_(r.correo).includes(txt) ||
+    contaNormBusq_(r.sponsor).includes(txt) || contaNormBusq_(r.spS).includes(txt));
 }
-function contaBaseAsesor_() {
-  const base = contaTexto_();
-  if (CONTA.filtroAsesor === '__ALL__') return base;
-  return base.filter(r => contaAsesorDe_(r) === CONTA.filtroAsesor);
+/* Lista con todos los filtros menos `salvo` (para contar opciones). */
+function contaFiltrada_(salvo) {
+  let b = contaTexto_();
+  CONTA_FILTROS.forEach(f => {
+    if (f.key === salvo) return;
+    const v = MULTI.norm(CONTA[f.prop]); if (!v) return;
+    b = b.filter(r => v.indexOf(f.val(r)) >= 0);
+  });
+  if (CONTA.ppf && salvo !== 'ppf') b = b.filter(contaPpf_);
+  return b;
 }
-function contaBaseEtapa_() {
-  const b = contaBaseAsesor_();
-  if (CONTA.filtroEtapa === '__ALL__') return b;
-  return b.filter(r => r.etapa === CONTA.filtroEtapa);
-}
-function contaBasePlan_() {
-  const b = contaBaseEtapa_();
-  if (CONTA.filtroPlan === '__ALL__') return b;
-  return b.filter(r => contaPlanDe_(r) === CONTA.filtroPlan);
-}
-/* 17/11/2026 — Asesor de Procesos. */
-function contaBaseAseP_() {
-  const b = contaBasePlan_();
-  if (CONTA.filtroAseP === '__ALL__') return b;
-  return b.filter(r => contaAsePDe_(r) === CONTA.filtroAseP);
-}
-/* 18/11/2026 — última capa: hito de contratación. */
-function contaBaseContr_() {
-  const b = contaBaseAseP_();
-  if (CONTA.filtroContr === '__ALL__') return b;
-  return b.filter(r => contaContrDe_(r) === CONTA.filtroContr);
-}
+/* Nombres de siempre (los usan los Insights y Exportar): hoy todos son la
+   lista con todos los filtros. */
+function contaBaseAsesor_() { return contaFiltrada_(null); }
+function contaBaseEtapa_()  { return contaFiltrada_(null); }
+function contaBasePlan_()   { return contaFiltrada_(null); }
+function contaBaseAseP_()   { return contaFiltrada_(null); }
+function contaBaseContr_()  { return contaFiltrada_(null); }
 function contaEtapaDef_(clave) {
   return (CONTA.catalogo?.etapas || []).find(e => e.clave === clave) ||
          { clave: clave, label: clave, color: '#6b7280', ic: '•' };
 }
 
 function contaOpciones_(key) {
-  const c = {};
-  if (key === 'asesor') {
-    contaTexto_().forEach(r => { const k = contaAsesorDe_(r); c[k] = (c[k] || 0) + 1; });
-    return Object.keys(c).sort((a, b) => a.localeCompare(b))
-      .map(k => ({ valor: k, label: k, count: c[k], ic: '👤' }));
-  }
+  const f = contaFiltroDef_(key), c = {};
+  const b = contaFiltrada_(key);
+  b.forEach(r => { const k = f.val(r); c[k] = (c[k] || 0) + 1; });
   if (key === 'etapa') {
-    contaBaseAsesor_().forEach(r => { c[r.etapa] = (c[r.etapa] || 0) + 1; });
     return (CONTA.catalogo?.etapas || []).filter(e => c[e.clave])
       .map(e => ({ valor: e.clave, label: e.label, count: c[e.clave], color: e.color }));
   }
-  if (key === 'contr') {
-    const b = contaBaseAseP_();
-    return [CONTA_CONTR.SI, CONTA_CONTR.NO].map(v => ({ valor: v, label: v, count: b.filter(r => contaContrDe_(r) === v).length, ic: v === CONTA_CONTR.SI ? '✅' : '⏳' }));
-  }
-  if (key === 'aseP') {
-    contaBasePlan_().forEach(r => { const k = contaAsePDe_(r); c[k] = (c[k] || 0) + 1; });
-    /* «Sin asesor» siempre al final y siempre visible. */
-    const ks = Object.keys(c).filter(k => k !== CONTA_SIN_ASEP).sort((a, b) => a.localeCompare(b));
-    return ks.concat([CONTA_SIN_ASEP]).map(k => ({ valor: k, label: k, count: c[k] || 0, ic: '🧭' }));
-  }
-  contaBaseEtapa_().forEach(r => { const k = contaPlanDe_(r); c[k] = (c[k] || 0) + 1; });
-  return Object.keys(c).sort((a, b) => a.localeCompare(b))
-    .map(k => ({ valor: k, label: k, count: c[k], ic: '🎯' }));
+  if (f.ops) return f.ops.map(v => ({ valor: v, label: v, count: c[v] || 0, ic: f.ic }));
+  /* Lo «sin dato» siempre al final; «Sin asesor» de Procesos siempre visible. */
+  const ks = Object.keys(c).filter(k => k !== f.sinAl).sort((a, b) => a.localeCompare(b));
+  if (f.sinAl && (c[f.sinAl] || key === 'aseP')) ks.push(f.sinAl);
+  return ks.map(k => ({ valor: k, label: k, count: c[k] || 0, ic: f.ic }));
 }
-function contaTotalFiltro_(k) {
-  return k === 'asesor' ? contaTexto_().length
-       : k === 'etapa'  ? contaBaseAsesor_().length
-       : k === 'aseP'   ? contaBasePlan_().length
-       : k === 'contr'  ? contaBaseAseP_().length
-       :                  contaBaseEtapa_().length;
-}
-function contaConteoPill_(k) {
-  return k === 'asesor' ? contaBaseAsesor_().length
-       : k === 'etapa'  ? contaBaseEtapa_().length
-       : k === 'aseP'   ? contaBaseAseP_().length
-       : k === 'contr'  ? contaBaseContr_().length
-       :                  contaBasePlan_().length;
-}
+function contaTotalFiltro_(k) { return contaFiltrada_(k).length; }
+function contaConteoPill_(k) { return contaFiltrada_(null).length; }
 
 function renderContaFiltros_() {
   const cont = document.querySelector('#conta-filters'); if (!cont) return;
-  cont.innerHTML = CONTA_FILTROS.map(contaPillHtml_).join('');
+  const activos = CONTA_FILTROS.filter(f => MULTI.norm(CONTA[f.prop])).length + (CONTA.ppf ? 1 : 0);
+  cont.innerHTML = CONTA_FILTROS.map(contaPillHtml_).join('') +
+    (activos ? `<button class="fpill seg-limpiar" id="cfp-limpiar">✕ Limpiar filtros (${activos})</button>` : '');
   CONTA_FILTROS.forEach(f =>
     document.querySelector('#cfp-' + f.key)?.addEventListener('click', () => abrirContaSheet_(f.key)));
+  document.querySelector('#cfp-limpiar')?.addEventListener('click', () => {
+    contaLimpiarFiltros_(); renderContaResumen_(); renderContaFiltros_(); renderContaCards_();
+  });
 }
 function contaPillHtml_(f) {
-  const val = contaValFiltro_(f.key);
-  const on = val !== '__ALL__';
+  const vals = MULTI.norm(contaValFiltro_(f.key));
+  const on = !!vals;
   let label = f.allLabel, color = f.color, ic = `<span class="fpill__ic">${f.ic}</span>`;
   if (on) {
+    const val = vals[0];
     if (f.key === 'etapa') {
-      const e = contaEtapaDef_(val); label = e.label; color = e.color;
+      const e = contaEtapaDef_(val); label = e.label; if (vals.length === 1) color = e.color;
       ic = `<span class="fpill__dot"></span>`;
     } else if (f.key === 'asesor') {
       label = String(val).split(/\s+/).slice(0, 2).join(' ');
     } else label = val;
+    if (vals.length > 1) label += ' +' + (vals.length - 1);
   }
+  const tit = on ? vals.map(v => f.key === 'etapa' ? contaEtapaDef_(v).label : v).join(', ') : f.allLabel;
   return `<button class="fpill ${on ? 'is-on' : ''}" id="cfp-${f.key}" style="--fp:${color}"
-      title="${esc_(on ? val : f.allLabel)}" aria-haspopup="dialog">
+      title="${esc_(tit)}" aria-haspopup="dialog">
     ${ic}<span class="fpill__label">${esc_(label)}</span>
     <span class="fpill__count">${contaConteoPill_(f.key)}</span>
     <svg class="fpill__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -251,23 +260,20 @@ function contaPillHtml_(f) {
 }
 
 function abrirContaSheet_(key) {
-  const f = CONTA_FILTROS.find(x => x.key === key); if (!f) return;
+  const f = contaFiltroDef_(key); if (!f) return;
   const sheet = document.querySelector('#conta-fsheet'), lista = document.querySelector('#conta-fsheet-list');
   if (!sheet || !lista) return;
   CONTA.sheetKey = key;
-  document.querySelector('#conta-fsheet-title').textContent = f.titulo;
-
-  const actual = contaValFiltro_(key);
-  let html = contaOptHtml_({ valor: '__ALL__', label: f.allLabel, count: contaTotalFiltro_(key), ic: f.ic }, actual === '__ALL__', true);
-  contaOpciones_(key).forEach(o => { html += contaOptHtml_(o, actual === o.valor, false); });
-  lista.innerHTML = html; lista.scrollTop = 0;
-
-  lista.querySelectorAll('.fopt').forEach(b => b.addEventListener('click', () => {
-    contaSetFiltro_(key, b.dataset.valor);
-    cerrarContaSheet_(); renderContaFiltros_(); renderContaCards_();
-  }));
-  sheet.classList.remove('hidden'); sheet.setAttribute('aria-hidden', 'false');
+  const base = contaFiltrada_(key);
+  MULTI.abrir({
+    sheet, lista, tituloEl: '#conta-fsheet-title', titulo: f.titulo, todos: f.allLabel, ic: f.ic, total: base.length,
+    opciones: contaOpciones_(key), sel: contaValFiltro_(key),
+    contar: vals => vals ? base.filter(r => vals.indexOf(f.val(r)) >= 0).length : base.length,
+    cerrar: cerrarContaSheet_,
+    alAplicar: vals => { contaSetFiltro_(key, vals); renderContaResumen_(); renderContaFiltros_(); renderContaCards_(); }
+  });
 }
+
 function contaOptHtml_(o, sel, esAll) {
   const ic = o.color ? `<span class="fopt__dot" style="background:${o.color}"></span>`
                      : `<span class="fopt__ic">${o.ic || '•'}</span>`;
@@ -286,17 +292,34 @@ document.addEventListener('click', e => { if (e.target.closest('[data-conta-fshe
    ============================================================ */
 function renderContaResumen_() {
   const cont = document.querySelector('#conta-resumen'); if (!cont) return;
-  const etapas = CONTA.catalogo?.etapas || [];
-  const c = {};
+  /* FASE 7 · H3 (pliego 8.2 y 8.3) — los indicadores cuentan HITOS
+     vigentes (no la etapa actual), son dinámicos (respetan los demás
+     filtros y la búsqueda) y al tocarlos filtran. Sin retirados, salvo
+     el indicador de Retirados. */
+  const sinHito = k => contaFiltrada_(k);
+  const nOe   = sinHito('oe').filter(r => contaOeDe_(r) === CONTA_OE.SI).length;
+  const nCon  = sinHito('contr').filter(r => r.contr).length;
+  const nVc   = sinHito('vc').filter(r => r.vc).length;
+  const nPpf  = contaFiltrada_('ppf').filter(contaPpf_).length;
   const base = contaVisibles_();
-  base.forEach(r => { c[r.etapa] = (c[r.etapa] || 0) + 1; });
   const vencidos = base.filter(r => r.alertaOferta === 'vencido' || r.alertaTotal === 'vencido').length;
   const pronto   = base.filter(r => r.alertaOferta === 'pronto'  || r.alertaTotal === 'pronto').length;
   const retirados = CONTA.registros.filter(r => r.retirado).length;
+  const esUno = (k, v) => { const a = MULTI.norm(contaValFiltro_(k)); return !!(a && a.length === 1 && a[0] === v); };
+  const kpi = (attr, on, color, n, txt, tit) => `<button class="conta-kpi${on ? ' is-on' : ''}" ${attr} style="--k:${color}" aria-pressed="${on}" title="${esc_(tit)}">
+      <span class="conta-kpi__n">${n}</span><span class="conta-kpi__t">${txt}</span></button>`;
 
-  let html = etapas.map(e => `<button class="conta-kpi" data-etapa="${e.clave}" style="--k:${e.color}">
-      <span class="conta-kpi__n">${c[e.clave] || 0}</span>
-      <span class="conta-kpi__t">${e.ic} ${esc_(e.label)}</span></button>`).join('');
+  let html = '';
+  if (!CONTA.verRetirados) {
+    html += kpi('data-ckpi="ppf"', !!CONTA.ppf, '#b45309', nPpf, '💳 Pendiente pago final',
+      'Contratados (hito vigente) sin el pago total del programa confirmado. No incluye el plan Financiado. Se ordenan por fecha de contratación, la más reciente primero.');
+    html += kpi('data-ckpi="oe"', esUno('oe', CONTA_OE.SI), '#2563eb', nOe, '💼 Oferta elegida',
+      'Hito vigente: incluye entrevista, contratación y visas mientras mantenga la oferta');
+    html += kpi('data-ckpi="contr"', esUno('contr', CONTA_CONTR.SI), '#15803d', nCon, '✅ Contratados',
+      'Hito vigente: incluye a quien ya va en visas');
+    html += kpi('data-ckpi="vc"', esUno('vc', CONTA_VC.SI), '#a16207', nVc, '🗓️ Visa agendada',
+      'Cita de visa vigente (aunque aún no esté contratado)');
+  }
   if (vencidos) html += `<div class="conta-kpi conta-kpi--alerta" style="--k:#dc2626">
       <span class="conta-kpi__n">${vencidos}</span><span class="conta-kpi__t">⏰ Vencidos</span></div>`;
   if (pronto) html += `<div class="conta-kpi" style="--k:#f59e0b">
@@ -311,14 +334,17 @@ function renderContaResumen_() {
 
   cont.querySelector('[data-retirados]')?.addEventListener('click', () => {
     CONTA.verRetirados = !CONTA.verRetirados;
-    CONTA.filtroAsesor = '__ALL__'; CONTA.filtroEtapa = '__ALL__'; CONTA.filtroPlan = '__ALL__'; CONTA.filtroAseP = '__ALL__'; CONTA.filtroContr = '__ALL__';
+    contaLimpiarFiltros_();
     renderContaResumen_(); renderContaFiltros_(); renderContaCards_();
   });
-
-  cont.querySelectorAll('[data-etapa]').forEach(b => b.addEventListener('click', () => {
-    CONTA.filtroAsesor = '__ALL__';
-    contaSetFiltro_('etapa', CONTA.filtroEtapa === b.dataset.etapa ? '__ALL__' : b.dataset.etapa);
-    renderContaFiltros_(); renderContaCards_();
+  cont.querySelectorAll('[data-ckpi]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.ckpi;
+    if (k === 'ppf') CONTA.ppf = !CONTA.ppf;
+    else {
+      const si = k === 'oe' ? CONTA_OE.SI : k === 'contr' ? CONTA_CONTR.SI : CONTA_VC.SI;
+      contaSetFiltro_(k, esUno(k, si) ? '__ALL__' : [si]);
+    }
+    renderContaResumen_(); renderContaFiltros_(); renderContaCards_();
   }));
 }
 
@@ -378,11 +404,16 @@ function renderContaCards_() {
   /* FASE 5 — de la más reciente a la más antigua. El backend ya manda
      así la lista; esto es la red de seguridad del front.
      5.5-D — contaBasePlan_ ya trae el buscador; se pinta por tandas. */
-  const list = contaBaseContr_().slice().sort((a, b) => b.n - a.n);
+  /* F7 · H3 (8.2) — con «Pendiente pago final»: por fecha de contratación,
+     la más reciente primero (quien paga sale solo al guardar). */
+  const list = contaFiltrada_(null).slice().sort(CONTA.ppf
+    ? ((a, b) => contaFechaContrNum_(b) - contaFechaContrNum_(a) || b.n - a.n)
+    : ((a, b) => b.n - a.n));
   vacio?.classList.toggle('hidden', list.length > 0);
   tandaPintar_(cont, list, r => contaCardHtml_(r), r => {
     const card = document.querySelector('#conta-card-' + r.n); if (!card) return;
     card.querySelector('[data-act="editar"]')?.addEventListener('click', () => abrirModalContador_(r));
+    card.querySelector('[data-act="notas"]')?.addEventListener('click', e => contaNotasAbrir_(r, e.currentTarget));   // F7 · H3
     card.querySelector('[data-act="eliminar"]')?.addEventListener('click', () => eliminarInscripcion_(r));
     card.querySelectorAll('[data-ver]').forEach(b =>
       b.addEventListener('click', () => abrirVisorConta_(b.dataset.ver, b.dataset.titulo)));
@@ -437,6 +468,8 @@ function contaCardHtml_(r) {
      oferta APROBADA (y por lo tanto Sponsor definido), pero todavía
      no se le digitó el precio del programa. El precio lo sigue
      poniendo el Contador a mano: esto solo lo recuerda. */
+  /* F7 · H3 (8.2) — pendiente del pago final, con la fecha de contratación. */
+  if (contaPpf_(r)) avisos.push(`<span class="conta-aviso conta-aviso--ppf">💳 Pendiente pago final${contaFechaContrTxt_(r) ? ' · contratado el ' + esc_(contaFechaContrTxt_(r)) : ''}</span>`);
   if (r.ofertaConfirmada) {
     avisos.push(r.precioPendiente
       ? `<span class="conta-aviso conta-aviso--pronto">💼 Oferta confirmada (${esc_(r.ofertaConfirmada.sponsor || '—')}) · precio del programa pendiente</span>`
@@ -480,9 +513,7 @@ function contaCardHtml_(r) {
       ${r.documento ? `<span>🆔 ${esc_(r.documento)}${r.edad !== '' ? ' · ' + r.edad + ' años' : ''}</span>` : ''}
       <span>📱 ${esc_(r.whatsapp)}</span>
       ${r.tipoPlan ? `<span>🎯 ${esc_(r.tipoPlan)}</span>` : ''}
-      ${r.contr
-        ? `<span class="conta-contr" title="Hito de contratación cumplido: sponsor definitivo de la oferta contratada">✅ Contratado${r.sponsor ? ' · 🤝 ' + esc_(r.sponsor) : ''}</span>`
-        : (r.sponsor ? `<span>🤝 ${esc_(r.sponsor)}</span>` : '')}
+      ${contaSponsorChipHtml_(r)}
       ${r.fechaInscripcion ? `<span title="Fecha de inscripción">📅 Inscrito ${esc_(contaFechaCorta_(r.fechaInscripcion))}</span>` : ''}
       ${r.planPrograma ? `<span>📦 ${esc_(r.planPrograma)}</span>` : ''}
       ${procesoChipHtml_(r.proceso, r.retirado)}
@@ -503,6 +534,7 @@ function contaCardHtml_(r) {
     ${avisos.length ? `<div class="conta-avisos">${avisos.join('')}</div>` : ''}
     <div class="com-card__actions">
       <button class="act-btn act-editar" data-act="editar">✏️ Abrir</button>
+      ${contaNotasBtnHtml_(r)}
       ${archivos.join('')}
       ${contaPuedeEliminar_() ? '<button class="act-btn act-btn--rojo" data-act="eliminar">🗑️ Eliminar</button>' : ''}
     </div>
@@ -840,7 +872,8 @@ function contaParchar_(d) {
   if (i < 0) return false;
   /* FASE 5.1 · B — las marcas de banco solo viajan cuando están puestas:
      si se desmarcaron, hay que borrarlas antes de mezclar. */
-  ['bancoIns', 'bancoOferta', 'bancoTotal', 'bancoExtra', 'nPagosAd'].forEach(k => { delete CONTA.todos[i][k]; });
+  /* F7 · H3 — los hitos y el sponsor seleccionado también viajan solo cuando están. */
+  ['bancoIns', 'bancoOferta', 'bancoTotal', 'bancoExtra', 'nPagosAd', 'contr', 'oe', 'vc', 'spS', 'nNot'].forEach(k => { delete CONTA.todos[i][k]; });
   Object.assign(CONTA.todos[i], d);
   if (!d.lig) delete CONTA.todos[i].lig;                           // 07/10 — ya es la ficha completa
   CONTA.registros = TEMP.filtrar(CONTA.todos);
@@ -893,6 +926,7 @@ function abrirModalContadorCompleto_(r) {
   }));
 
   document.querySelector('#conta-modal-body').innerHTML = `
+    ${contaSponsorBloqueHtml_(r)}
     ${contaBloqueProcesos_(r)}
 
     <details class="conta-bloque" open>
@@ -1979,3 +2013,130 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target && e.target.id === 'conta-visor') cerrarVisorConta_();
   });
 });
+
+/* ============================================================
+   FASE 7 · H3 (07/12/2026) — SPONSOR SELECCIONADO / DEFINITIVO Y
+   NOTAS DEL CONTADOR (pliego 8.1 y 8.2)
+   ------------------------------------------------------------
+   · Tarjeta: el sponsor sale con su etiqueta: «definitivo» solo con la
+     contratación vigente; «seleccionado» mientras la oferta elegida no
+     esté contratada (nunca se presenta como contratado); el que digitó
+     el Contador sin oferta dice «sin oferta».
+   · Ficha: bloque Sponsor con la historia (cada oferta elegida, cambiada,
+     cancelada o contratada) y las Notas del Contador, que llegan en el
+     MISMO viaje de la ficha (verContador).
+   · Notas: propias del Contador (no se mezclan con Comercial), con
+     usuario y fecha; no se editan ni se borran (la lista es el
+     historial). Guardar = una escritura con rid y botón ocupado.
+   ============================================================ */
+function contaSponsorChipHtml_(r) {
+  if (r.contr) {
+    return `<span class="conta-contr" title="Hito de contratación vigente: sponsor definitivo de la oferta contratada">✅ Contratado${r.sponsor ? ' · 🤝 ' + esc_(r.sponsor) + ' <small>definitivo</small>' : ''}</span>`;
+  }
+  if (r.spS) return `<span class="conta-spsel" title="Sponsor de la oferta elegida. Todavía no está contratado.">📌 ${esc_(r.spS)} <small>seleccionado · sin contratar</small></span>`;
+  if (r.sponsor) return `<span title="Sponsor digitado en el Contador, sin oferta elegida">🤝 ${esc_(r.sponsor)} <small>sin oferta</small></span>`;
+  return '';
+}
+const CONTA_ICO_NOTA = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>';
+function contaNotasBtnHtml_(r) {
+  const n = Number(r.nNot) || 0;
+  return `<button class="act-btn conta-notas-btn" data-act="notas" aria-label="Notas del Contador${n ? ': ' + n : ''}">${CONTA_ICO_NOTA}<span>Notas</span>${n ? `<b class="conta-notas-n">${n}</b>` : ''}</button>`;
+}
+const CONTA_OSEL_TXT = { SELECCIONADA: 'Elegida', APLICADA: 'Aplicada al sponsor', ENTREVISTA_AGENDADA: 'Entrevista agendada',
+  APROBADA: 'Contratado', NO_APROBADA: 'No aprobada', CANCELADA: 'Cancelada', PENDIENTE_CONFIRMACION: 'Propuesta sin confirmar' };
+function contaSponsorBloqueHtml_(r) {
+  const hist = Array.isArray(r.spHist) ? r.spHist : [];
+  const filas = hist.map(h => `<li class="conta-sph__it conta-sph__it--${esc_(String(h.est || '').toLowerCase())}">
+      <span class="conta-sph__f">${esc_(h.f || '')}</span>
+      <span class="conta-sph__sp">${esc_(h.sp || '—')}</span>
+      <span class="conta-sph__emp">${esc_([h.emp, h.pos].filter(Boolean).join(' · '))}</span>
+      <span class="conta-sph__est">${esc_(CONTA_OSEL_TXT[h.est] || h.est || '')}${h.fr ? ' · ' + esc_(h.fr) : ''}${h.cierre ? ' · ' + esc_(h.cierre) : ''}</span></li>`).join('');
+  const actual = r.contr
+    ? `<p class="conta-sp__act"><b>Sponsor definitivo:</b> ${esc_(r.sponsor || '—')}${contaFechaContrTxt_(r) ? ' · contratado el ' + esc_(contaFechaContrTxt_(r)) : ''}</p>`
+    : r.spS ? `<p class="conta-sp__act"><b>Sponsor seleccionado:</b> ${esc_(r.spS)} <span class="conta-sp__prov">todavía sin contratar</span></p>`
+    : `<p class="conta-sp__act conta-sp__act--nada">Sin oferta elegida.</p>`;
+  return `<details class="conta-bloque" open>
+      <summary>🤝 Sponsor y notas del Contador</summary>
+      <div class="conta-sp">
+        ${actual}
+        ${filas ? `<ol class="conta-sph" aria-label="Historia del sponsor">${filas}</ol>` : ''}
+        <div class="conta-notas" id="c-notas">
+          <h4 class="conta-notas__t">${CONTA_ICO_NOTA} Notas del Contador</h4>
+          <label class="conta-notas__lbl" for="c-nota-txt">Nueva nota</label>
+          <textarea id="c-nota-txt" rows="2" maxlength="2000" placeholder="Ej.: llamó a pagar el saldo; promete el viernes"></textarea>
+          <button type="button" class="btn btn-primary conta-notas__ok" data-c-nota-guardar>Guardar nota</button>
+          <ul class="conta-notas__lista" id="c-notas-lista">${contaNotasListaHtml_(r.notas)}</ul>
+        </div>
+      </div>
+    </details>`;
+}
+function contaNotasListaHtml_(notas) {
+  const l = Array.isArray(notas) ? notas : [];
+  if (!l.length) return '<li class="conta-notas__vacio">Todavía no hay notas.</li>';
+  return l.map(x => `<li class="conta-nota"><div class="conta-nota__h"><b>${esc_(x.u || '')}</b><span>${esc_(x.f || '')}</span></div>
+      <p class="conta-nota__t">${esc_(String(x.t || '').replace(/^'/, ''))}</p></li>`).join('');
+}
+/* Una sola escritura (rid en apiPost). Parcha la fila en memoria. */
+async function contaNotaEnviar_(r, texto) {
+  const d = await apiPost('contaNota', { usuarioId: currentUser.id, n: r.n, texto: texto });
+  if (!Array.isArray(r.notas)) r.notas = [];
+  if (d && d.nota) r.notas.unshift(d.nota);
+  r.nNot = (d && d.nNot) || r.notas.length;
+  const fila = (CONTA.todos || []).find(x => x.n === r.n);
+  if (fila && fila !== r) { fila.nNot = r.nNot; fila.notas = r.notas; }
+  const card = document.querySelector('#conta-card-' + r.n + ' [data-act="notas"]');
+  if (card) card.outerHTML = contaNotasBtnHtml_(fila || r);
+  const nueva = document.querySelector('#conta-card-' + r.n + ' [data-act="notas"]');
+  nueva?.addEventListener('click', e => contaNotasAbrir_(fila || r, e.currentTarget));
+  return d;
+}
+/* Ficha: guardar desde el bloque. Escudo desde el primer toque. */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-c-nota-guardar]'); if (!b || b.disabled) return;
+  const r = CONTA.actual; const ta = document.querySelector('#c-nota-txt');
+  const texto = String(ta?.value || '').trim();
+  if (!r || texto.length < 3) { ta?.focus(); Swal.fire({ icon: 'info', title: 'Escribe la nota', text: 'Mínimo 3 caracteres.', timer: 1600, showConfirmButton: false }); return; }
+  b.disabled = true; b.classList.add('is-busy'); const txt0 = b.textContent; b.textContent = 'Guardando…';
+  try {
+    await contaNotaEnviar_(r, texto);
+    if (ta) ta.value = '';
+    const ul = document.querySelector('#c-notas-lista'); if (ul) ul.innerHTML = contaNotasListaHtml_(r.notas);
+  } catch (err) {
+    Swal.fire({ icon: 'error', title: 'No se pudo guardar la nota', text: String(err.message || err) });
+  } finally { b.disabled = false; b.classList.remove('is-busy'); b.textContent = txt0; }
+});
+/* Tarjeta: botón «Notas» → la lista (llega con la ficha, un viaje la
+   primera vez) y el campo para escribir, sin salir de la vista. */
+async function contaNotasAbrir_(r, btn) {
+  if (!r || (btn && btn.disabled)) return;
+  if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+  try {
+    if (!Array.isArray(r.notas)) await contaFilaCompleta_(r);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+    if (!esCorte_(e)) Swal.fire({ icon: 'error', title: 'No se pudieron traer las notas', text: String(e.message || e) });
+    return;
+  }
+  if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+  Swal.fire({
+    title: 'Notas del Contador',
+    html: `<p class="conta-notas__quien">N° ${r.n} · ${esc_((r.nombres || '') + ' ' + (r.apellidos || ''))}</p>
+      <label class="conta-notas__lbl" for="sw-nota">Nueva nota</label>
+      <textarea id="sw-nota" class="swal2-textarea conta-notas__ta" maxlength="2000" placeholder="Ej.: llamó a pagar el saldo; promete el viernes"></textarea>
+      <ul class="conta-notas__lista conta-notas__lista--sw" id="sw-notas-lista">${contaNotasListaHtml_(r.notas)}</ul>`,
+    showCancelButton: true, confirmButtonText: 'Guardar nota', cancelButtonText: 'Cerrar',
+    focusConfirm: false, showLoaderOnConfirm: true,
+    customClass: { popup: 'conta-notas-pop' },
+    preConfirm: async () => {
+      const ta = document.querySelector('#sw-nota');
+      const texto = String(ta?.value || '').trim();
+      if (texto.length < 3) { Swal.showValidationMessage('Escribe la nota (mínimo 3 caracteres).'); return false; }
+      try {
+        await contaNotaEnviar_(r, texto);
+        ta.value = '';
+        const ul = document.querySelector('#sw-notas-lista'); if (ul) ul.innerHTML = contaNotasListaHtml_(r.notas);
+        return false;                                     // queda abierta con la nota nueva arriba
+      } catch (err) { Swal.showValidationMessage(String(err.message || err)); return false; }
+    }
+  });
+}

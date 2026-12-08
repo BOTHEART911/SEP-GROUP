@@ -452,16 +452,19 @@
     var n = leer(function () { return NIVE.filtroNivel; }, '__ALL__');
     var t = txt(leer(function () { return NIVE.filtroTexto; }, ''));
     if (e && e !== '__ALL__') {
-      var def = leer(function () { return niveEstadoDef_(e); }, null);
-      f.push('resultado ' + ((def && def.label) || e));
+      /* F7 · H3 — el filtro puede traer varios valores. */
+      f.push('resultado ' + [].concat(e).map(function (x) {
+        var def = leer(function () { return niveEstadoDef_(x); }, null);
+        return (def && def.label) || x;
+      }).join(' o '));
     }
     if (n && n !== '__ALL__') f.push('nivel ' + n);
     /* AJUSTE 3 (19/08/2026) */
     var iv = leer(function () { return NIVE.filtroInvitacion; }, '__ALL__');
-    if (iv && iv !== '__ALL__') f.push(iv === 'SI' ? 'con invitación' : 'sin invitación');
+    if (iv && iv !== '__ALL__' && [].concat(iv).length === 1) f.push([].concat(iv)[0] === 'SI' ? 'con invitación' : 'sin invitación');
     /* FASE 3.3 · tanda B (20/08/2026) */
     var of = leer(function () { return NIVE.filtroOferta; }, '__ALL__');
-    if (of && of !== '__ALL__') f.push(of === 'SI' ? 'con la oferta pagada' : 'sin pago de la oferta');
+    if (of && of !== '__ALL__' && [].concat(of).length === 1) f.push([].concat(of)[0] === 'SI' ? 'con la oferta pagada' : 'sin pago de la oferta');
     if (t) f.push('búsqueda "' + t + '"');
     return f;
   }

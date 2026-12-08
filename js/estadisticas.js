@@ -45,8 +45,11 @@ const EST_PILLS = [
     v: r => segTxt_(r.prog) || SEG_SIN, lead: g => g.prog || SEG_SIN },
   { k: 'ase',  ic: '👤', color: '#2563eb', all: 'Asesor', tit: 'Asesor comercial',
     v: r => segTxt_(r.ase) || SEG_SIN, lead: g => g.ase || SEG_SIN },
-  { k: 'spo',  ic: '🏢', color: '#0d9488', all: 'Sponsor', tit: 'Sponsor',
-    v: r => segTxt_(r.spo) || SEG_SIN, lead: null },
+  /* FASE 7 · H3 (pliego 8.1) — Sponsor (seleccionado o confirmado) y Sponsor confirmado. */
+  { k: 'spo',  ic: '🏢', color: '#0d9488', all: 'Sponsor', tit: 'Sponsor (seleccionado o confirmado)',
+    v: r => segTxt_(r.spS) || segTxt_(r.spo) || SEG_SIN, lead: null },
+  { k: 'spc',  ic: '🤝', color: '#15803d', all: 'Sponsor confirmado', tit: 'Sponsor confirmado (contratado)',
+    v: r => (typeof segSpoConf_ === 'function' ? segSpoConf_(r) : '') || 'Sin contratar', lead: null },
   { k: 'mes',  ic: '📅', color: '#b45309', all: 'Mes de inscripción', tit: 'Mes de inscripción',
     v: r => estMesTxt_(segTxt_(r.fins).slice(0, 7)), lead: g => estMesTxt_(g.ym) },
   /* 17/11/2026 (Javier, punto 13) — Asesor de Procesos, con «Sin asesor».
@@ -65,6 +68,9 @@ const EST_PILLS = [
 const EST_SIN_ASESOR = 'Sin asesor';
 function estNoAplazado_(p) { return p === 'new' || p === 'repitente' || p === '' || p === 'por asignar'; }
 function estPillOk_(p, r, val) { return p.ok ? p.ok(r, val) : p.v(r) === val; }
+/* F7 · H3 (8.3) — varios valores por filtro: pasa si cumple cualquiera. */
+function estPillOkMulti_(p, r, vals) { return MULTI.pasa(vals, v => estPillOk_(p, r, v)); }
+function estSinLead_() { return EST.filtros.spo !== undefined || EST.filtros.spc !== undefined; }
 function estRangoOn_() { return typeof segRangoOn_ === 'function' && segRangoOn_(EST.rango); }
 function estPill_(k) { return EST_PILLS.find(p => p.k === k); }
 
@@ -96,9 +102,9 @@ function estBase_(salvo) {
   let l = SEG.registros;
   EST_PILLS.forEach(p => {
     if (p.k === salvo) return;
-    const val = EST.filtros[p.k];
-    if (val === undefined) return;
-    l = l.filter(r => estPillOk_(p, r, val));
+    const vals = MULTI.norm(EST.filtros[p.k]);
+    if (!vals) return;
+    l = l.filter(r => estPillOkMulti_(p, r, vals));
   });
   if (salvo !== 'rango' && estRangoOn_()) l = l.filter(r => segFinsEnRango_(r, EST.rango));   // 17/11
   return l;
@@ -127,7 +133,7 @@ function estOpciones_(k) {
 function estLeads_() {
   const L = SEG.catalogo && SEG.catalogo.leads;
   if (!L || !Array.isArray(L.g)) return null;
-  if (EST.filtros.spo !== undefined) return null;
+  if (estSinLead_()) return null;
   /* 17/11 — un lead no tiene asesor de Procesos ni Proceso, y su fecha es
      de ingreso (mes), no de inscripción: con esos filtros no aplica. */
   if (EST.filtros.asp !== undefined || EST.filtros.prc !== undefined || estRangoOn_()) return null;
@@ -137,9 +143,9 @@ function estLeads_() {
     const g = { anio: L.dic.anio[x[0]] || '', prog: L.dic.prog[x[1]] || '', ase: L.dic.ase[x[2]] || '', ym: x[3] || '' };
     if (anio && g.anio && g.anio !== anio) return;
     for (const p of EST_PILLS) {
-      const val = EST.filtros[p.k];
-      if (val === undefined || !p.lead) continue;
-      if (p.lead(g) !== val) return;
+      const vals = MULTI.norm(EST.filtros[p.k]);
+      if (!vals || !p.lead) continue;
+      if (vals.indexOf(p.lead(g)) < 0) return;
     }
     n += x[4];
   });
@@ -216,15 +222,21 @@ function estCalcular_(U) {
       add(h(r, 'DS2019') === '1' ? 'ds2019Ok' : 'ds2019Pend', r);
     }
 
-    /* Visas (estado actual) */
+    /* Visas — FASE 7 · H3 (pliego 8.3): por HITO vigente, no por estado
+       actual. La cita cuenta aunque aún no esté contratado (8.4: hito sin
+       mover la fase); un Inactivo cuenta en el punto donde se quedó; los
+       retirados solo cuentan en Retirados. */
+    const op = est === 'INACTIVO' ? String(r.estPrev || '') : est;
     if (est === 'CONTRATADO') add(EST_VISA_HITOS.some(k => h(r, k) === '1' || h(r, k) === 'p') ? 'visaProc' : 'visaPend', r);
-    if (est === 'VISA_AGENDADA') add('visaAgendada', r);
-    if (est === 'DOC_CONSULAR_LISTA') add('visaConsular', r);
-    if (est === 'EMBAJADA') add('visaEmbajada', r);
-    if (est === 'VISA_APROBADA') add('visaAprobada', r);
-    if (est === 'VISA_NEGADA') add('visaNegada', r);
-    if (est === 'PROCESO_ADMIN') add('visaAdmin', r);
-    if (est === 'VERIF_REDES') add('visaRedes', r);
+    if (!ret && h(r, 'CITA') === '1') add('visaAgendada', r);
+    if (!ret && h(r, 'CARPETA') === '1') add('visaEntrevista', r);
+    if (!ret && op === 'DOC_CONSULAR_LISTA') add('visaConsular', r);
+    if (!ret && op === 'EMBAJADA') add('visaEmbajada', r);
+    if (!ret && (op === 'VISA_APROBADA' || op === 'PROGRAMA_COMPLETADO')) add('visaAprobada', r);
+    if (!ret && op === 'VISA_NEGADA') add('visaNegada', r);
+    if (!ret && op === 'PROCESO_ADMIN') add('visaAdmin', r);
+    if (!ret && op === 'VERIF_REDES') add('visaRedes', r);
+    if (!ret && h(r, 'OFERTA') === '1') add('ofeVigente', r);
 
     /* Especiales */
     if (est === 'INACTIVO') add('inactivos', r);
@@ -266,6 +278,7 @@ const EST_SECC = [
     { k: 'contratados', l: 'd) Contratados', d: 'Entrevista aprobada (sin retirados)' },
     { k: 'otraEtapaOfe', l: 'e) En otra etapa sin entrevista aprobada', d: 'Oferta pagada; hoy su estado ya es de visa (cita agendada)' },
     { k: 'retOfe', l: 'f) Retirados con oferta pagada', d: 'Pagaron la oferta y se retiraron' },
+    { k: 'ofeVigente', l: 'Con oferta elegida vigente', d: 'Hito: incluye entrevista, contratación y visas mientras mantenga la oferta (sin retirados)' },
     { k: 'spoPend', l: 'Docs Sponsor pendientes', d: 'De los contratados' },
     { k: 'spoOk', l: 'Docs Sponsor completos', d: 'De los contratados' },
     { k: 'ds2019Pend', l: 'DS-2019 pendientes', d: 'De los contratados' },
@@ -274,13 +287,14 @@ const EST_SECC = [
   { k: 'vis', t: 'Visas', ic: '🛂', color: '#d97706', items: [
     { k: 'visaPend', l: 'Pendientes', d: 'Contratados sin ningún paso de visa' },
     { k: 'visaProc', l: 'En proceso', d: 'Contratados con pasos de visa en curso' },
-    { k: 'visaAgendada', l: 'Agendadas', d: 'Estado Visa agendada' },
-    { k: 'visaConsular', l: 'Documentación consular lista', d: 'Estado actual' },
-    { k: 'visaEmbajada', l: 'Embajada Americana', d: 'Estado actual' },
-    { k: 'visaAprobada', l: 'Visa aprobada', d: 'Estado actual' },
-    { k: 'visaNegada', l: 'Visa negada', d: 'Estado actual' },
-    { k: 'visaAdmin', l: 'Proceso administrativo', d: 'Estado actual' },
-    { k: 'visaRedes', l: 'Verificación de redes', d: 'Estado actual' }
+    { k: 'visaAgendada', l: 'Cita agendada', d: 'Hito vigente (aunque aún no esté contratado)' },
+    { k: 'visaConsular', l: 'Documentación consular lista', d: 'Esperando entregar la carpeta' },
+    { k: 'visaEntrevista', l: 'Entrevista consular', d: 'Carpeta entregada (va o ya fue a la Embajada)' },
+    { k: 'visaEmbajada', l: 'Embajada Americana', d: 'Esperando el resultado' },
+    { k: 'visaAprobada', l: 'Visa aprobada', d: 'Incluye programas completados' },
+    { k: 'visaNegada', l: 'Visa negada', d: 'Resultado consular' },
+    { k: 'visaAdmin', l: 'Proceso administrativo', d: 'Resultado consular' },
+    { k: 'visaRedes', l: 'Verificación de redes', d: 'Resultado consular' }
   ] },
   { k: 'esp', t: 'Especiales', ic: '⭐', color: '#be123c', items: [
     { k: 'inactivos', l: 'Inactivos', d: 'Dejaron de responder' },
@@ -327,7 +341,7 @@ function estPintar_() {
     let num, nota = '';
     if (v === null) {
       num = '—';
-      nota = EST.filtros.spo !== undefined ? 'No aplica con filtro de Sponsor (un lead no tiene sponsor)'
+      nota = estSinLead_() ? 'No aplica con filtro de Sponsor (un lead no tiene sponsor)'
         : (EST.filtros.asp !== undefined || EST.filtros.prc !== undefined) ? 'No aplica con Asesor de Procesos o Proceso (un lead aún no los tiene)'
         : estRangoOn_() ? 'No aplica con rango de inscripción (un lead no está inscrito)'
         : (SEG.catalogo && SEG.catalogo.leads ? 'Sin leads' : 'Actualiza el servidor para ver los leads');
@@ -392,8 +406,8 @@ function estPintarPills_() {
   const activos = Object.keys(EST.filtros).length + (estRangoOn_() ? 1 : 0);
   cont.innerHTML = EST_PILLS.map(f => {
     const val = EST.filtros[f.k], on = val !== undefined;
-    return `<button class="fpill ${on ? 'is-on' : ''}" data-estp="${f.k}" style="--fp:${f.color}" aria-haspopup="dialog" title="${esc_(f.tit)}">
-      <span class="fpill__ic">${f.ic}</span><span class="fpill__label">${esc_(on ? val : f.all)}</span>
+    return `<button class="fpill ${on ? 'is-on' : ''}" data-estp="${f.k}" style="--fp:${f.color}" aria-haspopup="dialog" title="${esc_(on ? f.tit + ': ' + MULTI.texto(val) : f.tit)}">
+      <span class="fpill__ic">${f.ic}</span><span class="fpill__label">${esc_(MULTI.etiqueta(val, f.all))}</span>
       <span class="fpill__count">${estBase_(null).length}</span>
       <svg class="fpill__chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
     </button>`;
@@ -411,19 +425,15 @@ function estAbrirSheet_(k) {
   const f = estPill_(k); if (!f) return;
   const sheet = document.querySelector('#est-fsheet'), lista = document.querySelector('#est-fsheet-list');
   if (!sheet || !lista) return;
-  document.querySelector('#est-fsheet-title').textContent = 'Filtrar por ' + f.tit;
-  const actual = EST.filtros[k];
-  const opt = (valor, label, n, sel, all) => `<button class="fopt ${sel ? 'is-sel' : ''} ${all ? 'is-all' : ''}" data-valor="${esc_(valor)}"${all ? ' data-all="1"' : ''}>
-      <span class="fopt__ic">${f.ic}</span><span class="fopt__label">${esc_(label)}</span>
-      <span class="fopt__count">${n}</span><span class="fopt__check">✓</span></button>`;
-  lista.innerHTML = opt('', f.all, estBase_(k).length, actual === undefined, true) +
-    estOpciones_(k).map(o => opt(o.valor, o.valor, o.count, actual === o.valor, false)).join('');
-  lista.onclick = e => {
-    const b = e.target.closest('.fopt'); if (!b) return;
-    if (b.dataset.all) delete EST.filtros[k]; else EST.filtros[k] = b.dataset.valor;
-    estCerrarSheet_(); estPintar_();
-  };
-  sheet.classList.remove('hidden'); sheet.setAttribute('aria-hidden', 'false');
+  /* F7 · H3 (pliego 8.3) — varios valores por filtro (js/multi.js). */
+  MULTI.abrir({
+    sheet, lista, tituloEl: '#est-fsheet-title', titulo: 'Filtrar por ' + f.tit, todos: f.all, ic: f.ic, total: estBase_(k).length,
+    opciones: estOpciones_(k).map(o => ({ valor: o.valor, label: o.valor, count: o.count })),
+    sel: EST.filtros[k],
+    contar: vals => { const prev = EST.filtros[k]; if (vals) EST.filtros[k] = vals; else delete EST.filtros[k]; const n = estBase_(null).length; if (prev === undefined) delete EST.filtros[k]; else EST.filtros[k] = prev; return n; },
+    cerrar: estCerrarSheet_,
+    alAplicar: vals => { if (vals) EST.filtros[k] = vals; else delete EST.filtros[k]; estPintar_(); }
+  });
 }
 function estCerrarSheet_() {
   const s = document.querySelector('#est-fsheet'); if (!s) return;
@@ -435,7 +445,7 @@ function estVer_(k) {
   const C = EST.ultimo; if (!C) return;
   const ids = C.L[k] || []; if (!ids.length) return;
   let it = null; EST_SECC.some(s => (it = s.items.find(x => x.k === k)));
-  const extra = EST_PILLS.filter(p => EST.filtros[p.k] !== undefined).map(p => EST.filtros[p.k]);
+  const extra = EST_PILLS.filter(p => EST.filtros[p.k] !== undefined).map(p => MULTI.texto(EST.filtros[p.k]));
   if (estRangoOn_() && typeof segRangoTxt_ === 'function') extra.push(segRangoTxt_(EST.rango));
   segAbrirFiltrado_({}, { l: (it ? it.l : k) + (extra.length ? ' · ' + extra.join(' · ') : ''), ids: ids });
 }
