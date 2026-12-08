@@ -376,19 +376,22 @@ function contaSuma_(a, b) {
   if (a === '' && b === '') return '';
   return (Number(a) || 0) + (Number(b) || 0);
 }
-function contaGranTotalHtml_(oUsd, pUsd, oCop, pCop) {
-  const usd = contaSuma_(contaNumTxt_(oUsd, true), contaNumTxt_(pUsd, true));
+function contaGranTotalHtml_(oUsd, pUsd, oCop, pCop, sevisUsd) {
+  let usd = contaSuma_(contaNumTxt_(oUsd, true), contaNumTxt_(pUsd, true));
+  /* FASE 7 · H5 — el SEVIS individual pagado a SEP suma USD 39 una vez. */
+  if (sevisUsd) usd = contaSuma_(usd, sevisUsd);
   const cop = contaSuma_(contaNumTxt_(oCop, false), contaNumTxt_(pCop, false));
   const fmtUsd = usd === '' ? '—' : 'US$ ' + Number(usd).toLocaleString('es-CO', { maximumFractionDigits: 2 });
   const fmtCop = cop === '' ? '—' : contaMoneda_(cop);
-  return `<span class="conta-grantotal__t">🧮 Gran total <small>(oferta + programa completo)</small></span>
+  return `<span class="conta-grantotal__t">🧮 Gran total <small>(oferta + programa completo${sevisUsd ? ' + SEVIS' : ''})</small></span>
     <span class="conta-grantotal__v"><b>${fmtUsd}</b><small>USD</small></span>
     <span class="conta-grantotal__v"><b>${fmtCop}</b><small>COP</small></span>`;
 }
 function contaPintarGranTotal_() {
   const v = id => (document.querySelector('#' + id) || {}).value || '';
   const el = document.querySelector('#c-grantotal'); if (!el) return;
-  el.innerHTML = contaGranTotalHtml_(v('c-ofertaUsd'), v('c-totalUsd'), v('c-ofertaCop'), v('c-totalCop'));
+  el.innerHTML = contaGranTotalHtml_(v('c-ofertaUsd'), v('c-totalUsd'), v('c-ofertaCop'), v('c-totalCop'),
+    (window.F7P && F7P.sevisExtraUsd) ? F7P.sevisExtraUsd() : 0);
 }
 
 function contaFechaTexto_(iso) {
@@ -515,7 +518,7 @@ function contaCardHtml_(r) {
       ${r.tipoPlan ? `<span>🎯 ${esc_(r.tipoPlan)}</span>` : ''}
       ${contaSponsorChipHtml_(r)}
       ${r.fechaInscripcion ? `<span title="Fecha de inscripción">📅 Inscrito ${esc_(contaFechaCorta_(r.fechaInscripcion))}</span>` : ''}
-      ${r.planPrograma ? `<span>📦 ${esc_(r.planPrograma)}</span>` : ''}
+      ${(window.F7P && F7P.contaCardChips(r)) || (r.planPrograma ? `<span>📦 ${esc_(r.planPrograma)}</span>` : '')}
       ${procesoChipHtml_(r.proceso, r.retirado)}
       ${r.asesor ? `<span>👤 ${esc_(r.asesor)}</span>` : ''}
       ${r.asesorProcesos ? `<span>🧭 ${esc_(r.asesorProcesos)}</span>` : ''}
@@ -925,7 +928,9 @@ function abrirModalContadorCompleto_(r) {
     if (otra) abrirModalContador_(otra);
   }));
 
+  const f7on = !!(window.F7P && F7P.activo(r));   // FASE 7 · H5 — planes (js/planes.js)
   document.querySelector('#conta-modal-body').innerHTML = `
+    ${f7on ? F7P.cabeceraHtml(r) : ''}
     ${contaSponsorBloqueHtml_(r)}
     ${contaBloqueProcesos_(r)}
 
@@ -943,9 +948,9 @@ function abrirModalContadorCompleto_(r) {
           <small class="conta-hint" id="c-edad">${r.edad !== '' ? r.edad + ' años' : ''}</small></div>
         <div class="fld"><label>Tipo de plan</label>${contaSelect_('c-tipoPlan', op.tipoPlan, r.tipoPlan)}</div>
         <div class="fld"><label>Sponsor</label>${contaSelect_('c-sponsor', op.sponsor, r.sponsor)}</div>
-        <div class="fld"><label>Plan del programa</label>${contaSelect_('c-planPrograma', op.planPrograma, r.planPrograma)}</div>
+        ${f7on ? F7P.datosHtml(r) : `<div class="fld"><label>Plan del programa</label>${contaSelect_('c-planPrograma', op.planPrograma, r.planPrograma)}</div>
         <div class="fld fld-full"><label>Adds-on <small>(varios)</small></label>
-          <div class="conta-checks">${contaAddsOn_(op.addsOn, r.addsOn)}</div></div>
+          <div class="conta-checks">${contaAddsOn_(op.addsOn, r.addsOn)}</div></div>`}
       </div>
     </details>
 
@@ -956,7 +961,7 @@ function abrirModalContadorCompleto_(r) {
         <div class="fld"><label>Valor inscripción (COP)</label><input id="c-valorInscrip" type="text" inputmode="numeric" value="${r.valorInscrip}" placeholder="200000" /></div>
         <div class="fld"><label>Método de pago</label>${contaSelect_('c-metodoInscrip', op.metodo, r.metodoInscrip)}</div>
         <div class="fld"><label>Cuenta de banco</label>${contaSelect_('c-cuentaInscrip', op.cuenta, r.cuentaInscrip)}</div>
-        <div class="fld"><label>Concepto de promo</label><input type="text" value="${esc_(r.promo)}" disabled /></div>
+        ${f7on ? F7P.promoHtml(r) : `<div class="fld"><label>Concepto de promo</label><input type="text" value="${esc_(r.promo)}" disabled /></div>`}
         <div class="fld"><label>Fecha de inscripción</label>
           <button type="button" class="btn btn-ghost conta-fecha" id="c-fechaIns-btn">
             <span id="c-fechaIns-text">${r.fechaInscripcion ? esc_(contaFechaTexto_(r.fechaInscripcion)) : 'Automática'}</span></button>
@@ -1020,8 +1025,9 @@ function abrirModalContadorCompleto_(r) {
     </details>
 
     <details class="conta-bloque">
-      <summary>🏦 Bloque 3 · Pago total</summary>
+      <summary>🏦 Bloque 3 · Pago ${f7on ? 'del programa' : 'total'}</summary>
       <div class="form-grid">
+        ${f7on ? F7P.pagadoHtml(r) : ''}
         <div class="fld"><label>Fecha máxima de pago total</label>
           <button type="button" class="btn btn-ghost conta-fecha" id="c-totalMax-btn">
             <span id="c-totalMax-text">${r.totalMax ? esc_(contaFechaTexto_(r.totalMax)) : 'Seleccionar'}</span></button>
@@ -1049,7 +1055,8 @@ function abrirModalContadorCompleto_(r) {
     <details class="conta-bloque">
       <summary>🎓 Bloque 4 · SEVIS</summary>
       <div class="form-grid">
-        <div class="fld"><label class="conta-chk"><input type="checkbox" id="c-pagoSevis"${r.pagoSevis ? ' checked' : ''}/><span>Pago del SEVIS</span></label>
+        ${f7on ? '<div class="fld fld-full f7p-sevis" id="f7p-sevis" aria-live="polite"></div>' : ''}
+        <div class="fld"><label class="conta-chk"><input type="checkbox" id="c-pagoSevis"${r.pagoSevis ? ' checked' : ''}/><span>Pago del SEVIS${f7on ? ' (USD 39)' : ''}</span></label>
           <small class="conta-hint">${r.fechaSevis ? 'Pagado el ' + contaFechaTexto_(r.fechaSevis) : 'La fecha se pone sola'}</small></div>
         <div class="fld"><label>Valor del SEVIS (COP)</label><input id="c-sevisCop" type="text" inputmode="numeric" value="${r.sevisCop}" /></div>
         ${contaZonaHtml_('ext', 'Comprobante SEVIS', {
@@ -1077,6 +1084,8 @@ function abrirModalContadorCompleto_(r) {
   /* FASE 5.1 · B — el gran total se recalcula mientras se escribe. */
   ['c-ofertaUsd', 'c-totalUsd', 'c-ofertaCop', 'c-totalCop'].forEach(idc =>
     document.querySelector('#' + idc)?.addEventListener('input', contaPintarGranTotal_));
+  /* FASE 7 · H5 — plan deseado, plan pagado, promociones, SEVIS y ventas (js/planes.js). */
+  if (f7on) { try { F7P.cablear(r); } catch (e) { console.error('F7P', e); } }
   document.querySelector('#c-proceso')?.addEventListener('change', e => {
     document.querySelector('#c-proceso-otro-fld').style.display = (e.target.value === 'Otro') ? '' : 'none';
   });
@@ -1270,7 +1279,7 @@ function contaPadPintar_() {
   document.querySelector('#c-pad-cuenta').textContent = L.length ? '(' + L.length + ')' : '';
   cont.innerHTML = L.length ? L.map((p, i) => `
     <div class="cpad-item">
-      <div class="cpad-item__c"><b>${esc_(p.c)}</b>
+      <div class="cpad-item__c"><b>${esc_(p.c)}</b>${(window.F7P && F7P.padEtiqueta) ? F7P.padEtiqueta(p) : ''}
         <small>${p.f ? esc_(String(p.f).split(' ')[0]) + (p.q ? ' · ' + esc_(p.q) : '') : 'Sin guardar todavía'}</small></div>
       <span class="cpad-item__v">${contaPadValorTxt_(p)}</span>
       <span class="cfz-item__b">
@@ -1322,7 +1331,8 @@ function contaPadAnadir_() {
   if (!(cop > 0) === !(usd > 0)) falta.push('el valor en UNA sola moneda (COP o USD)');
   if (!url) falta.push('el comprobante');
   if (falta.length) { Swal.fire({ icon: 'warning', title: 'Falta información', text: 'Escribe ' + falta.join(', ') + '.' }); return; }
-  CONTA.pad.push({ id: '', c: c, cop: cop > 0 ? cop : '', usd: usd > 0 ? usd : '', url: url });
+  const nuevo = { id: '', c: c, cop: cop > 0 ? cop : '', usd: usd > 0 ? usd : '', url: url };
+  CONTA.pad.push((window.F7P && F7P.padExtra) ? F7P.padExtra(nuevo) : nuevo);   // FASE 7 · H5 — add-on y 100 %
   contaPadAbrirForm_(false);
   contaPadPintar_();
 }
@@ -1925,6 +1935,8 @@ async function guardarContadorUnaVez_() {
     }
     body.pagosAdicionales = CONTA.pad.map(p => ({ id: p.id || '', c: p.c, cop: p.cop, usd: p.usd, url: p.url }));
   }
+
+  if (window.F7P && F7P.activo(r)) F7P.payload(body);   // FASE 7 · H5
 
   if (procesoSel === 'Otro' && !body.proceso) {
     Swal.fire({ icon: 'warning', title: 'Falta el proceso', text: 'Escribe cuál es el proceso.' }); return;

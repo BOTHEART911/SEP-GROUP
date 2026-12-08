@@ -812,6 +812,11 @@ const TILES = [
   { key:'usuarios', titulo:'Usuarios', desc:'Gestionar el equipo',
     icono:'img/usuarios.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true, view:'usuarios' },
+  /* FASE 7 · H5 (08/12/2026) — catálogo oficial de promociones (8.9):
+     lo consultan Comercial, Contador y Procesos; edita el Superusuario. */
+  { key:'promociones', titulo:'Promociones', desc:'Vigencias y términos oficiales',
+    icono:'img/promociones.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO','CONTADOR','COMERCIAL','PROCESOS'], listo:true, view:'promociones' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -874,6 +879,7 @@ function pintarTiles_(u){
       else if (t.key === 'usuarios'){ abrirUsuarios_(); }
       else if (t.key === 'agencias'){ abrirAgencias_(); }   // FASE 6.2 — js/agencias.js
       else if (t.key === 'bot'){ abrirBots_(); }
+      else if (t.key === 'promociones'){ if (window.F7PR) F7PR.abrir(); }   // FASE 7 · H5 — js/promociones.js
     });
     grid.appendChild(tile);
   });
@@ -3018,43 +3024,17 @@ function fileBase64_(file){
 
 /* ── PROMOS ── */
 function renderCfgPromos_(){
+  /* FASE 7 · H5 (08/12/2026) — Promociones reemplaza este catálogo (pliego
+     8.9, respuesta 17 de Javier): vigencia, concepto y PDF obligatorio,
+     sin borrar nada. Las promos de aquí quedan como historial allá. */
   const cont = $('#cfg-promos');
-  const progName = id => (CFG.data.programas.find(p=>p.id===id)||{}).nombre || id;
-  const opts = CFG.data.programas.map(p=>`<option value="${p.id}">${esc_(p.nombre)}</option>`).join('');
   cont.innerHTML = `
     <div class="cfg-card">
-      <h3 class="cfg-card__title">➕ Agregar promo</h3>
-      <div class="cfg-grid">
-        <div class="cfg-field"><label>Programa</label><select id="np-prog">${opts}</select></div>
-        <div class="cfg-field"><label>Nombre promo</label><input id="np-nom" type="text" placeholder="Verano / Referido / Exparticipante"></div>
-        <div class="cfg-field"><label>Descuento (%)</label><input id="np-pct" type="number" min="0" max="100" value="10"></div>
-      </div>
-      <div class="cfg-actions"><button class="btn btn-accent" id="np-add">Agregar</button></div>
-    </div>
-    <div class="cfg-card">
-      <h3 class="cfg-card__title">🏷️ Promos actuales</h3>
-      <div id="promos-list">${
-        CFG.data.promos.length ? CFG.data.promos.map(pr=>`
-          <div class="promo-item">
-            <div><b>${esc_(pr.nombre)}</b><div class="promo-prog">${esc_(progName(pr.programaId))}</div></div>
-            <span class="pct">${pr.descuento}%</span>
-            <button class="mini-btn danger" data-del="${pr.id}">Eliminar</button>
-          </div>`).join('') : '<p class="cfg-hint">Aún no hay promos.</p>'
-      }</div>
+      <h3 class="cfg-card__title">Las promos ahora están en Promociones</h3>
+      <p class="cfg-hint">Un solo catálogo oficial con fechas de vigencia y el PDF de términos. Las promos de antes
+        (${(CFG.data.promos || []).map(p => esc_(p.nombre)).join(', ') || 'ninguna'}) se conservan allá como historial.</p>
+      <div class="cfg-actions"><button type="button" class="btn btn-accent" data-abrir-promos>Abrir Promociones</button></div>
     </div>`;
-
-  $('#np-add').addEventListener('click', async ()=>{
-    const body = { usuarioId: currentUser.id, programaId:$('#np-prog').value, nombre:$('#np-nom').value, descuento:$('#np-pct').value };
-    if (!body.nombre.trim()) return Swal.fire({icon:'warning', title:'Nombre requerido'});
-    try{ CFG.data.promos = await apiPost('savePromo', body); renderCfgPromos_(); Swal.fire({icon:'success', title:'Promo agregada', timer:900, showConfirmButton:false}); }
-    catch(e){ Swal.fire({icon:'error', title:'Error', text:String(e.message||e)}); }
-  });
-  $$('#promos-list [data-del]').forEach(b => b.addEventListener('click', async ()=>{
-    const ok = await Swal.fire({icon:'warning', title:'Eliminar promo', showCancelButton:true, confirmButtonText:'Eliminar', confirmButtonColor:'#dc2626'});
-    if (!ok.isConfirmed) return;
-    try{ CFG.data.promos = await apiPost('deletePromo', { usuarioId: currentUser.id, id:b.dataset.del }); renderCfgPromos_(); }
-    catch(e){ Swal.fire({icon:'error', title:'Error', text:String(e.message||e)}); }
-  }));
 }
 
 /* ── PLANTILLAS (Fase 11) — ÚNICA gestión: lista dinámica + modal de EDICIÓN ──

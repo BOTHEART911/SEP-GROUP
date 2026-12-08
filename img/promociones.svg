@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Promociones">
+  <!-- etiqueta de promoción con su PDF de términos -->
+  <rect x="62" y="40" width="46" height="60" rx="8" fill="#ffffff" stroke="#263143" stroke-width="4"/>
+  <rect x="71" y="54" width="28" height="5" rx="2.5" fill="#94a3b8"/><rect x="71" y="64" width="22" height="5" rx="2.5" fill="#94a3b8"/><rect x="71" y="74" width="26" height="5" rx="2.5" fill="#94a3b8"/>
+  <path d="M18 30h36l34 34-36 36-34-34z" fill="#263143"/>
+  <path d="M24 36h27l27 27-27 27-27-27z" fill="#d6da09"/>
+  <circle cx="38" cy="50" r="6" fill="#263143"/>
+  <path d="M44 74l14-14" stroke="#263143" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="45" cy="63" r="3" fill="#263143"/><circle cx="57" cy="73" r="3" fill="#263143"/>
+</svg>

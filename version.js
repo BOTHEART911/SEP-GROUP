@@ -3,6 +3,28 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H5 — PLANES, CONTADOR Y SERVICIOS (08/12/2026 · 2). Pliego, 2 y 8.9.
+ *   · Contador: plan deseado (Sin definir, Essential, Premium, Diamond,
+ *     Financiado) con su color y el ícono solo al cumplir; add-ons con
+ *     precio; plan pagado oficial en el Bloque 3 (si cambia, solo los
+ *     servicios afectados pasan a revisión); SEVIS incluido en Premium y
+ *     Diamond (USD 39 una sola vez si es individual); Bloque 5 solo para
+ *     add-ons contratados y pruebas de inglés, con «pagado al 100 %»;
+ *     Concepto de promo del catálogo y promociones vigentes a la firma;
+ *     ventas de Comercial «Pendiente de registrar» y la solicitud de plan
+ *     que hace el participante desde la app.
+ *   · Procesos → Servicios y Beneficios: una fila por prestación, pago,
+ *     cinco estados, «Requiere atención» por hito, «Pendiente de
+ *     revisión», elegibilidad del Reembolso Flexible e historial.
+ *   · Comercial → Upgrades y Add-ons: oportunidades con seis estados y
+ *     métricas propias, sin montos.
+ *   · Promociones: catálogo único con vigencia y PDF obligatorio; reemplaza
+ *     el de Configuración (lo de antes queda como historial).
+ *   Archivos: js/planes.js, js/servicios.js, js/upgrades.js,
+ *   js/promociones.js, css/planes.css, img/servicios.svg,
+ *   img/promociones.svg (nuevos), js/contador.js, app.js, index.html,
+ *   version.js, sw.js (caché v85).
+ *
  * FASE 7 · H4 — REGISTRO POR QR (08/12/2026 · 1). Pliego, 1.2 y 1.3.
  *   · Comercial: botón «QR de registro» en la cabecera. QR oficial de SEP
  *     (abre el registro de SEP-STUDENTS) y, si se escribe una campaña,
@@ -1078,4 +1100,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.08.01";
+var APP_VERSION = "2026.12.08.02";
