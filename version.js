@@ -3,6 +3,16 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H4 — REGISTRO POR QR (08/12/2026 · 1). Pliego, 1.2 y 1.3.
+ *   · Comercial: botón «QR de registro» en la cabecera. QR oficial de SEP
+ *     (abre el registro de SEP-STUDENTS) y, si se escribe una campaña,
+ *     el QR de esa feria o sede; se descarga en PNG para imprimir.
+ *   · Las tarjetas de los que se registran por la app muestran de dónde
+ *     llegaron y el resultado del filtro inicial; Ver trae captación,
+ *     rango de edad, si estudia y el filtro.
+ *   Archivos: js/registro-qr.js y css/registro-qr.css (nuevos), app.js,
+ *   index.html, version.js, sw.js (caché v84).
+ *
  * FASE 7 · H3 — OPERACIÓN A (07/12/2026 · 3). Pliego, sección 8.
  *   · Sponsor SELECCIONADO (oferta elegida sin contratar) y DEFINITIVO
  *     (contratado), cada uno con su etiqueta; la ficha del Contador trae
@@ -1068,4 +1078,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.07.03";
+var APP_VERSION = "2026.12.08.01";

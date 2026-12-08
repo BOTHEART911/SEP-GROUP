@@ -1,0 +1,18 @@
+/* ============================================================
+ * SEP GROUP — QR OFICIAL DE REGISTRO (Fase 7 · H4 · 08/12/2026)
+ * © Oscar Polanía — Experto en Soluciones Digitales
+ * Tokens de styles.css. Sin degradados nuevos, íconos de trazo.
+ * ============================================================ */
+.qrr { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.qrr-l { font-size: .82rem; font-weight: 600; color: var(--text-soft); }
+.qrr .qrr-in { margin: 0; width: 100%; box-sizing: border-box; min-height: 46px; font-size: 1rem; }
+.qrr-nota { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--text-soft); }
+.qrr-lienzo { display: flex; justify-content: center; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: #fff; }
+.qrr-lienzo canvas { width: 100%; max-width: 280px; height: auto; display: block; }
+.qrr-url { font-size: .78rem; color: var(--text-soft); word-break: break-all; text-align: center; }
+.qrr-acc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qrr-acc .btn { min-height: 46px; padding: 10px 12px; font-size: .9rem; }
+.qrr-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+  background: rgba(214, 218, 9, .18); color: var(--primary); font-size: .76rem; font-weight: 600; }
+.qrr-ic { flex: none; }
+html[data-tema="oscuro"] .qrr-chip { color: var(--accent); }

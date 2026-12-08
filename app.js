@@ -1382,6 +1382,7 @@ function cardHtml_(r){
       ${r.programa?`<span>🎓 ${esc_(r.programa)}</span>`:''}
       ${r.fuente?`<span>${fuenteIcon_(r.fuente)} ${esc_(r.fuente)}</span>`:''}
       ${r.asesor?`<span>👤 ${esc_(r.asesor)}</span>`:''}
+      ${window.REGQR ? REGQR.chip(r) : ''}
     </div>
     ${r.fechaHoraAgendada?`<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <span class="com-card__agenda">🗓️ ${esc_(r.fechaHoraAgendada)}</span>
@@ -1513,6 +1514,7 @@ async function verComercial_(id){
           ${d('Departamento', r.departamento)} ${d('Municipio', r.municipio)}
           ${d('Fuente', r.fuente)} ${d('Asesor', r.asesor)}
           ${r.referido ? `<div class="d-item full">${d('Referidor(a)', r.referido)}</div>` : ''}
+          ${window.REGQR ? REGQR.detalle(r, d) : ''}
           ${d('Programa', r.programa)} ${d('Promo', r.promo)}
           ${d('Clave de acceso', r.claveAcceso)} ${d('Asesoría agendada', r.fechaHoraAgendada)}
           ${d('Fecha realizada', r.fechaAsesoria)} ${d('Registró', r.usuario)}
