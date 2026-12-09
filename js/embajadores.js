@@ -103,7 +103,7 @@
     const pct = Math.max(2, Math.min(100, Math.round(c / meta * 100)));
     const cab = `<div class="f7n-card f7f-cab"><div><h2>${esc(x.no)} · N ${esc(x.n)}</h2>
       <span class="muted">Código ${esc(x.cod)} · ${esc(x.uniTxt || 'Sin universidad')}${x.uni && x.uniTxt && x.uni !== x.uniTxt ? ' (' + esc(x.uni) + ')' : ''} · ${esc(PLAN[x.plan] || 'Plan sin definir')}${x.est ? ' · ' + esc(String(x.est).replace(/_/g, ' ').toLowerCase()) : ''}${x.ret ? ' · retirado' : ''}</span></div>
-      ${chip([nivel ? 'Nivel ' + nivel.n : (sig ? sig.n + ': ' + c + ' de ' + sig.t : ''), nivel ? 'ok' : ''])}</div>`;
+      ${chip([nivel ? 'Nivel ' + nivel.n : (sig ? sig.n + ': ' + c + ' de ' + sig.t : ''), nivel ? 'ok' : ''])}${x.niv.extra ? chip(['Bono acumulable USD ' + x.niv.extra, 'ok']) : ''}</div>`;
     const av = `<div class="f7n-card"><span class="f7e-k">${nivel && !sig ? 'Nivel más alto alcanzado' : 'Avance al nivel ' + esc(sig ? sig.n : '')}</span>
       <div class="f7e-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${c}" aria-label="Avance al nivel"><span style="width:${pct}%"></span></div>
       <span class="muted">Efectivos de la misma universidad + máximo 2 de otra para Silver (3 para Gold, 4 para Platinum). ${x.niv.misma} de la misma, ${x.niv.otra} de otra${x.niv.pend ? ', ' + x.niv.pend + ' con la universidad por validar (no suman)' : ''}.</span></div>`;

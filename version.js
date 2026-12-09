@@ -3,6 +3,31 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H12 — OPERACIÓN B (09/12/2026 · 7). Pliego, 8.5–8.8 y sección 9.
+ *   · Participantes: botones Pasaporte y CC (solo si el archivo existe; se
+ *     ven aquí mismo), fechas Inicio / Fin disponible («Pendiente» si
+ *     faltan), búsqueda también por la oferta (empleador, posición,
+ *     sponsor), «Pruebas extra (n)» con los intentos pagados del Bloque 5.
+ *   · Invitación a la prueba de inglés en un clic: correo (plantilla
+ *     INVITACION_PRUEBA_INGLES con el enlace de Configuración) y WhatsApp
+ *     de Procesos con el texto exacto; resultado por canal, reintento solo
+ *     del que falló, sin duplicados (botón ocupado + rid).
+ *   · Puntaje SEA: «Corregir nivel de inglés» con el formulario aprobado
+ *     (motivo obligatorio e historial) y «Marcar la prueba inválida» antes
+ *     de aprobar (mensaje oficial). La hoja de vida se rehace sola y se
+ *     llama «CV - Nombre completo.pdf».
+ *   · Entrevistas en 12 h con AM/PM y «Hora Colombia» (Ofertas y
+ *     Subagencias); Ofertas → participantes con el correo.
+ *   · Visas: Pasaporte encima del Nivel de inglés, «Documentos aprobados»
+ *     aparte de «Documentos completos» y aviso de la fecha mínima.
+ *   · Comercial: filtro «Fecha de asesoría» (un día o un rango).
+ *   · Configuración › General: «Enlace de la prueba de inglés».
+ *   · Embajadores: bono acumulable en la ficha.
+ *   Archivos: js/nivel-oper.js (nuevo), js/nivel.js, js/nivel-perfil.js,
+ *   js/visas.js, js/ofertas.js, js/agencias.js, js/embajadores.js, app.js,
+ *   index.html, styles.css, css/nivel.css, css/visas.css, css/ofertas.css,
+ *   version.js, sw.js (caché v93).
+ *
  * FASE 7 · H11 — EMBAJADORES SEP (09/12/2026 · 6). Pliego, 5.
  *   · Inicio → «Embajadores SEP» (Superusuario y Desarrollador):
  *     indicadores que filtran (en proceso, por validar, efectivos, no
@@ -1188,4 +1213,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.6";
+var APP_VERSION = "2026.12.09.7";

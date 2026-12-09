@@ -1138,7 +1138,7 @@ function ofePartFilaHtml_(p) {
   acciones.push(`<button class="btn btn-ghost" data-pact="historial" data-id="${esc_(p.id)}">🕘 Historial</button>`);
 
   const ent = p.entrevista.fecha
-    ? `<div class="ofe-part__ent">🗓️ Entrevista: <b>${esc_(p.entrevista.fecha)} ${esc_(p.entrevista.hora)}</b>
+    ? `<div class="ofe-part__ent">🗓️ Entrevista: <b>${esc_(p.entrevista.fecha)} ${esc_(hora12_(p.entrevista.hora))}</b> <span class="muted">(Hora Colombia)</span>
         ${p.entrevista.link ? ` · <a href="${esc_(p.entrevista.link)}" target="_blank" rel="noopener">enlace</a>` : ''}
         ${p.entrevista.observaciones ? `<br><span class="muted">Obs.: ${esc_(p.entrevista.observaciones)}</span>` : ''}</div>`
     : '';
@@ -1204,12 +1204,14 @@ function ofePartFilaHtml_(p) {
      informativos (nombre, celular, correo y agencia), sin acciones.   */
 function ofeIdDrive_(url) { const m = String(url || '').match(/[-\w]{25,}/); return m ? m[0] : ''; }
 function ofePartRapidoHtml_(p) {
-  if (p.asesorProcesos === undefined && !p.nivelN && !p.hvUrl) return '';
+  if (p.asesorProcesos === undefined && !p.nivelN && !p.hvUrl && !p.correo) return '';
   const tel = String(p.whatsapp || '').replace(/\D/g, '');
   const id = ofeIdDrive_(p.hvUrl);
   return `<div class="ofe-part__rapido">
       <span title="Asesor de Procesos">🧭 ${esc_(p.asesorProcesos || 'Sin asesor de Procesos')}</span>
       ${tel ? `<span title="Celular">📱 ${esc_(tel)}</span>` : ''}
+      ${p.correo ? `<span title="Correo del participante">✉️ ${esc_(p.correo)}</span>` : ''}
+      ${(p.dd || p.dh) ? `<span title="Disponibilidad del participante">Disponible ${esc_(p.dd || 'Pendiente')} – ${esc_(p.dh || 'Pendiente')}</span>` : ''}
       <span class="ofe-part__rapido-acts">
         ${p.nivelN ? `<button type="button" class="ofe-mini" data-pform="${esc_(p.id)}">📝 Ver formulario</button>` : ''}
         ${id ? `<a class="ofe-mini" href="https://drive.google.com/uc?export=download&id=${esc_(id)}" target="_blank" rel="noopener">⬇️ Descargar hoja de vida</a>` : ''}
@@ -1512,8 +1514,8 @@ async function ofePartEntrevista_(p) {
     html: `<div style="text-align:left;font-size:14px">
         <label>Fecha (dd/mm/aaaa)</label>
         <input id="sw-ent-f" class="swal2-input" placeholder="05/09/2026" value="${esc_(e.fecha || '')}">
-        <label>Hora (HH:mm, 24 h)</label>
-        <input id="sw-ent-h" class="swal2-input" placeholder="09:30" value="${esc_(e.hora || '')}">
+        <label for="sw-ent-hh">Hora (Hora Colombia)</label>
+        ${horaSelHtml_('sw-ent', e.hora, 'swal2-select')}
         <label>Enlace de la entrevista (opcional)</label>
         <input id="sw-ent-l" class="swal2-input" placeholder="https://…" value="${esc_(e.link || '')}">
         <label>Instrucciones para el participante</label>
@@ -1524,9 +1526,9 @@ async function ofePartEntrevista_(p) {
     showCancelButton: true, confirmButtonText: 'Guardar y avisar', cancelButtonText: 'Cancelar',
     preConfirm: () => {
       const f = document.querySelector('#sw-ent-f').value.trim();
-      const h = document.querySelector('#sw-ent-h').value.trim();
+      const h = horaSelLeer_('sw-ent');
       if (!/^\d{2}\/\d{2}\/\d{4}$/.test(f)) { Swal.showValidationMessage('La fecha va en dd/mm/aaaa.'); return false; }
-      if (!/^\d{1,2}:\d{2}$/.test(h)) { Swal.showValidationMessage('La hora va en HH:mm (24 horas).'); return false; }
+      if (!h) { Swal.showValidationMessage('Elige la hora, los minutos y AM o PM.'); return false; }
       return {
         fecha: f, hora: h,
         link: document.querySelector('#sw-ent-l').value.trim(),

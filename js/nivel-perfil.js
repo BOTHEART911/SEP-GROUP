@@ -762,7 +762,7 @@ var NPERFIL = (function () {
       : '';
 
     var aviso = (d.estudiante && d.estudiante.aprobado)
-      ? '<div class="nfm-nota nfm-nota--warn">⚠️ El perfil ya está aprobado: si cambias algo que sale en la hoja de vida, acuérdate de <b>Regenerar HV</b>.</div>'
+      ? '<div class="nfm-nota nfm-nota--warn">El perfil ya está aprobado: si cambias algo que sale en la hoja de vida, se rehace sola al guardar.</div>'
       : '';
 
     return '<div class="nfm-bloque nfm-bloque--edit" data-bloque="' + esc(b.n) + '">' +
@@ -980,6 +980,8 @@ var NPERFIL = (function () {
     if (F.opts) { if (F.opts.alCambiar) F.opts.alCambiar(out, 'guardar'); }   // 6.11 — sin recargar la vista Nivel
     else refrescarLista_();
     var agencia = !!F.opts;
+    /* FASE 7 · H12 — si el cambio sale en la hoja de vida, se rehace de fondo (solo si cambió algo de ella). */
+    if (out && out.hvPend && typeof NOPER !== 'undefined') NOPER.hvCola();
 
     Swal.fire({
       icon: 'success',
@@ -995,7 +997,7 @@ var NPERFIL = (function () {
         (aprobado && cambios.length
           ? (agencia
             ? '<div class="nive-conf__re">El formulario está aprobado: la hoja de vida se rehace sola en segundo plano.</div>'
-            : '<div class="nive-conf__re">El perfil está aprobado: si esto sale en la hoja de vida, dale a <b>Regenerar HV</b>.</div>')
+            : '<div class="nive-conf__re">El perfil está aprobado: si esto sale en la hoja de vida, se rehace sola en segundo plano.</div>')
           : '') +
         '</div>'
     });

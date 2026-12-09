@@ -131,7 +131,8 @@ function niveRaiz_() {
     String(r.documento || '').includes(txt) ||
     String(r.whatsapp || '').includes(txt) ||
     String(r.n).includes(txt) ||
-    niveNormBusq_(r.correo).includes(txt));
+    niveNormBusq_(r.correo).includes(txt) ||
+    (typeof NOPER !== 'undefined' && niveNormBusq_(NOPER.textoOferta(r)).includes(txt)));   // F7 · H12: también la oferta
 }
 function niveVisibles_() {
   let base = niveRaiz_();
@@ -529,7 +530,10 @@ function renderNiveCards_() {
     /* FASE 4 · ENTREGA 6 — los 10 documentos del participante (4.10) */
     card.querySelector('[data-act="docs"]')?.addEventListener('click', () => niveVerDocs_(r));
     /* AJUSTE 3 y 4 (19/08/2026) */
-    card.querySelector('[data-act="invitacion"]')?.addEventListener('click', () => niveInvitacion_(r));
+    card.querySelector('[data-act="invitacion"]')?.addEventListener('click', () =>
+      (typeof NOPER !== 'undefined') ? NOPER.clicInvitacion(r) : niveInvitacion_(r));
+    /* FASE 7 · H12 — pasaporte, CC, pruebas extra y reintento por canal */
+    if (typeof NOPER !== 'undefined') NOPER.cablear(card, r);
     /* FASE 4.1 · punto 6 */
     card.querySelector('[data-act="curso"]')?.addEventListener('click', () => niveCurso_(r));
     /* 17/11/2026 (Javier, punto 18) */
@@ -712,6 +716,7 @@ function niveCardHtml_(r, i) {
           ${procesoChipHtml_(r.proceso, r.retirado)}
         </div>
         ${estPartHtml_(r)}
+        ${(typeof NOPER !== 'undefined') ? NOPER.fechasHtml(r) : ''}
       </div>
       <div class="com-card__tag">
         <span class="com-badge" style="background:${r.estadoColor}">${r.estadoIc} ${esc_(r.estadoLabel)}</span>
@@ -728,21 +733,23 @@ function niveCardHtml_(r, i) {
              ${r.fechaPuntaje ? `<span class="nive-res__f">🕒 ${esc_(r.fechaPuntaje)}</span>` : ''}`
           : `<span class="nive-res__vacio">Sin Puntaje SEA registrado</span>`}
       ${niveFlagHtml_(r)}
-      ${niveInvHtml_(r)}
+      ${(typeof NOPER !== 'undefined') ? NOPER.invHtml(r) + NOPER.invalHtml(r) : niveInvHtml_(r)}
       ${niveCursoHtml_(r)}
       ${niveOfertaHtml_(r)}
       <span class="nive-res__form">📝 Formulario: ${esc_(r.formularioEstado)}</span>
       ${niveProcHtml_(r)}
+      ${(typeof NOPER !== 'undefined') ? NOPER.extraHtml(r) : ''}
     </div>
 
     <div class="com-card__actions">
       <button class="act-btn act-editar" data-act="abrir">📊 Puntaje SEA</button>
       <button class="act-btn" data-act="formulario">📝 Ver formulario</button>
-      <button class="act-btn" data-act="documento" ${r.documentoUrl ? '' : 'disabled title="No tiene la copia del documento de identidad en su ficha."'}>📄 Documento</button>
-      <button class="act-btn" data-act="hv" ${r.hvUrl ? '' : 'disabled title="Todavía no tiene hoja de vida: se crea al marcar Aprobado."'}>🆔 Ver HV</button>
+      ${(typeof NOPER !== 'undefined') ? NOPER.docsBtns(r) + NOPER.hvBtn(r)
+        : `<button class="act-btn" data-act="documento" ${r.documentoUrl ? '' : 'disabled title="No tiene la copia del documento de identidad en su ficha."'}>📄 Documento</button>
+      <button class="act-btn" data-act="hv" ${r.hvUrl ? '' : 'disabled title="Todavía no tiene hoja de vida: se crea al marcar Aprobado."'}>🆔 Ver HV</button>`}
       <button class="act-btn" data-act="docs">📁 Documentos</button>
-      <button class="act-btn${r.invitacion ? ' act-btn--inv-on' : ''}" data-act="invitacion"
-        title="${r.invitacion ? 'Quitar la marca de invitación' : 'Marcar como invitado'}">✉️ ${r.invitacion ? 'Invitado' : 'Invitación'}</button>
+      ${(typeof NOPER !== 'undefined') ? NOPER.invBtns(r) : `<button class="act-btn${r.invitacion ? ' act-btn--inv-on' : ''}" data-act="invitacion"
+        title="${r.invitacion ? 'Quitar la marca de invitación' : 'Marcar como invitado'}">✉️ ${r.invitacion ? 'Invitado' : 'Invitación'}</button>`}
       ${r.cursoAplica ? `<button class="act-btn${r.curso ? ' act-btn--ok' : ''}" data-act="curso"
         title="${r.curso
           ? 'Quitar la confirmación del curso de inglés: volverá a no poder seleccionar ofertas.'
@@ -1223,6 +1230,7 @@ function abrirModalNivel_(r) {
       </div>
     </details>
 
+    ${(typeof NOPER !== 'undefined') ? NOPER.modalHtml(r) : ''}
     ${niveAprobacionHtml_(r)}`;
 
   /* El botón del pie es fijo en el HTML: su rótulo se pone aquí, y se
@@ -1240,6 +1248,7 @@ function abrirModalNivel_(r) {
   document.querySelector('#nive-modal-foto')?.addEventListener('click', () => abrirFotoNivel_(r));
   document.querySelector('#nive-modal-doc')?.addEventListener('click', () => niveVerDocumento_(r));
   niveCablearAprobacion_(r);
+  if (typeof NOPER !== 'undefined') NOPER.cablearModal(r);   // F7 · H12
 
   document.querySelector('#modal-nivel').classList.remove('hidden');
   setTimeout(() => inp.focus(), 60);

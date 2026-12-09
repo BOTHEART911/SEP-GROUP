@@ -597,3 +597,58 @@ html[data-tema="oscuro"] .nive-flag.curso-si {
   background: rgba(148, 163, 184, .14);
   border: 1px dashed rgba(148, 163, 184, .5);
 }
+
+/* ============================================================
+   FASE 7 · H12 — OPERACIÓN B (js/nivel-oper.js)
+   Fechas de disponibilidad, invitación por canal, pruebas extra,
+   Pasaporte/CC y bloques del Puntaje SEA. Íconos SVG de trazo.
+   ============================================================ */
+.nop-ic { flex: none; }
+.nop-disp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.nop-chip {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  background: #e9edf3; color: #44546b; font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.nop-chip--pend { font-weight: 500; }
+.nop-flag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.nop-flag--ok { background: #dcfce7; color: #166534; }
+.nop-flag--av { background: #ffedd5; color: #9a3412; }
+.nop-flag--ma { background: #fee2e2; color: #991b1b; }
+.nop-flag--az { background: #dbeafe; color: #1e40af; }
+.nop-nota { font-size: 12px; color: var(--text-soft, #44546b); }
+.nop-bt {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid rgba(38, 49, 67, .22); background: var(--bg-card, #fff);
+  color: var(--primary, #263143); font: 600 12px var(--font-body, inherit); cursor: pointer;
+}
+.nop-bt:focus-visible { outline: 2px solid var(--primary, #263143); outline-offset: 2px; }
+.nop-extra {
+  flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; max-width: 420px;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border, rgba(38, 49, 67, .12));
+  background: var(--bg-card, #fff); font-size: 13px;
+}
+.nop-extra.hidden { display: none; }
+.nop-k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #44546b; font-weight: 700; }
+.act-btn.nop-act { min-height: 44px; flex-direction: column; gap: 3px; text-align: center; white-space: normal; line-height: 1.15; }
+.act-btn.nop-act--av { border-color: #9a3412; color: #9a3412; }
+.act-btn[aria-busy="true"] { cursor: progress; }
+/* Puntaje SEA */
+.nop-bloque .nop-guardar { margin-top: 10px; min-height: 44px; }
+.nop-bloque--av { border-color: #f5c79b; }
+.nop-hist { display: flex; flex-direction: column; gap: 8px; }
+.nop-hist__i { font-size: 13px; line-height: 1.45; }
+.nop-hist__i small { color: var(--text-soft, #44546b); }
+.nop-res { text-align: left; font-size: 14px; margin: 6px 0; }
+
+html[data-tema="oscuro"] .nop-chip { background: rgba(148, 163, 184, .16); color: #cbd5e1; }
+html[data-tema="oscuro"] .nop-flag--ok { background: rgba(52, 211, 153, .14); color: #6ee7a8; }
+html[data-tema="oscuro"] .nop-flag--av { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+html[data-tema="oscuro"] .nop-flag--ma { background: rgba(248, 113, 113, .16); color: #fca5a5; }
+html[data-tema="oscuro"] .nop-flag--az { background: rgba(96, 165, 250, .16); color: #93c5fd; }
+html[data-tema="oscuro"] .nop-k,
+html[data-tema="oscuro"] .nop-nota { color: #cbd5e1; }
+html[data-tema="oscuro"] .nop-bt { color: var(--text-main, #e5e7eb); border-color: rgba(148, 163, 184, .35); }
+html[data-tema="oscuro"] .act-btn.nop-act--av { border-color: #fcd34d; color: #fcd34d; }

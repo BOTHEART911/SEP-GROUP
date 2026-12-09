@@ -671,7 +671,9 @@ function visBloques_(r) {
       visInput_(r, 'start', 'date', 'Start Date') + visInput_(r, 'cas', 'datetime-local', 'CAS') +
       visInput_(r, 'consul', 'datetime-local', 'Consulado')),
     b('spon', 'Sponsor', '#ca8a04', r.spon ? 'ok' : 'pend',
-      `<div class="vis-dato-l">🏢 ${esc_(r.sponsor || 'Sin sponsor')}</div>` + visCheck_(r, 'spon', 'Documentos completos')),
+      `<div class="vis-dato-l">🏢 ${esc_(r.sponsor || 'Sin sponsor')}</div>` + visCheck_(r, 'spon', 'Documentos completos') +
+      (((VIS.catalogo && VIS.catalogo.campos) || []).some(c => c.k === 'sponAprob')   // F7 · H12: solo si el servidor ya la conoce
+        ? visCheck_(r, 'sponAprob', 'Documentos aprobados', false, 'Casilla aparte de «Documentos completos»') : '')),
     b('ds2019', 'DS-2019', '#7c3aed',
       r.ds2019 ? 'ok' : (r.ds2019Sol ? 'proc' : 'pend'),
       visDs2019Html_(r) + visLeida_('Recibido', r.ds2019, r.ds2019F, r.ds2019Q, 'Se marca cuando SEP aprueba el DS-2019 en Mis documentos')),
@@ -734,6 +736,7 @@ function visCardHtml_(r) {
       ${r.pasaporte ? '' : '<span class="veri-falta" title="Pasaporte">🛂 sin pasaporte</span>'}
       ${typeof procesoChipHtml_ === 'function' ? procesoChipHtml_(r.proceso, false) : ''}
     </div>
+    ${r.pasU ? `<button type="button" class="vis-pas" data-vis-pas="${esc_(r.id)}" aria-label="Ver el pasaporte de ${esc_(nombre)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg>Pasaporte</button>` : ''}
     ${visIngHtml_(r)}
     <div class="vis-blqs">${bl.map(x => `<section class="vis-blq vis-blq--${x.est}" style="--g:${x.color}" data-vblq="${x.k}">
         <div class="vis-blq__h"><span>${esc_(x.l)}</span><b>${VIS_EST_TXT[x.est]}</b></div>
@@ -773,6 +776,12 @@ function visTanda_() {
     ? `<button class="btn btn-ghost btn-sm" data-vis-mas>Ver ${Math.min(VIS_TANDA, VIS.lista.length - hasta)} más (${VIS.lista.length - hasta} restantes)</button>` : '';
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-vis-mas]')) visTanda_(); });
+/* FASE 7 · H12 — Pasaporte del expediente (id en la misma lista visasInit), en el visor de la app. */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vis-pas]'); if (!b) return;
+  const r = VIS.todos.find(x => x.id === b.dataset.visPas);
+  if (r && r.pasU && typeof NPERFIL !== 'undefined' && NPERFIL.visor) NPERFIL.visor(r.pasU, 'Pasaporte · ' + visTxt_(r.nombres + ' ' + r.apellidos));
+});
 
 function visTarjeta_(id) { return document.querySelector('#vis-cards [data-vid="' + CSS.escape(id) + '"]'); }
 

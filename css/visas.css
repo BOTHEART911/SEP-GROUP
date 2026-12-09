@@ -152,3 +152,17 @@ html[data-tema="oscuro"] .vis-ing__hv { color: #c4b5fd; }
 .fpill.vis-excel { --fp: #15803d; background: #dcfce7; color: #166534; border-color: #86efac; font-weight: 700; }
 .fpill.vis-excel:disabled { opacity: .55; cursor: progress; }
 html[data-tema="oscuro"] .fpill.vis-excel { background: rgba(34, 197, 94, .16); color: #86efac; border-color: rgba(34, 197, 94, .4); }
+
+/* FASE 7 · H12 — alerta de fecha mínima y botón Pasaporte (sobre el nivel de inglés). */
+.vis-alerta {
+  display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 10px 14px;
+  border-radius: 12px; border: 1px solid #f5c79b; background: #fffaf5; color: #9a3412; font-size: 14px;
+}
+.vis-pas {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; margin: 8px 0 2px;
+  border-radius: 999px; border: 1px solid rgba(38, 49, 67, .22); background: var(--bg-card, #fff);
+  color: var(--primary, #263143); font: 600 13px var(--font-body, inherit); cursor: pointer;
+}
+.vis-pas:focus-visible { outline: 2px solid var(--primary, #263143); outline-offset: 2px; }
+html[data-tema="oscuro"] .vis-alerta { background: rgba(251, 191, 36, .10); border-color: rgba(251, 191, 36, .4); color: #fcd34d; }
+html[data-tema="oscuro"] .vis-pas { color: var(--text-main, #e5e7eb); border-color: rgba(148, 163, 184, .35); }

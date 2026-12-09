@@ -1327,3 +1327,9 @@ html[data-tema="oscuro"] .com-card__nota--semana { color: #fcd34d; }
 .tanda-mas { text-align: center; padding: 14px 10px 24px; }
 .tanda-mas:empty { padding: 0; }
 .fopt__label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }
+
+/* FASE 7 · H12 — hoja «Fecha de asesoría agendada» (Comercial). */
+.com-ag { display: flex; flex-direction: column; gap: 12px; padding: 8px 6px 4px; }
+.com-ag__r { display: flex; flex-wrap: wrap; gap: 8px; }
+.com-ag__r > * { flex: 1 1 140px; min-height: 44px; }
+.com-ag__n { margin: 0; font-size: .86rem; color: var(--text-soft); }

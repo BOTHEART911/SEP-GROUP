@@ -1513,7 +1513,7 @@
         '<div class="ag-par"><span>Sponsor</span><b>' + e_(s.sponsor || '—') + '</b></div>' +
         '<div class="ag-par"><span>Escogida</span><b>' + e_(s.fecha || '—') + '</b></div>' +
         (s.aplicada ? '<div class="ag-par"><span>Aplicada al Sponsor</span><b>' + e_(s.aplicadaFecha || '') + (s.aplicadaPor ? ' · ' + e_(s.aplicadaPor) : '') + '</b></div>' : '') +
-        (ent ? '<div class="ag-par"><span>Entrevista</span><b>' + e_(ent.fecha) + (ent.hora ? ' · ' + e_(ent.hora) : '') + '</b></div>' : '') +
+        (ent ? '<div class="ag-par"><span>Entrevista</span><b>' + e_(ent.fecha) + (ent.hora ? ' · ' + e_(hora12_(ent.hora)) + ' (Hora Colombia)' : '') + '</b></div>' : '') +
         (s.resultado ? '<div class="ag-par"><span>Resultado</span><b>' + e_(s.estadoLabel) + (s.resultadoPor ? ' · ' + e_(s.resultadoPor) : '') + '</b></div>' : '') +
       '</div>' +
       (ent && ent.link ? '<p class="cfg-hint">Enlace: <a href="' + e_(ent.link) + '" target="_blank" rel="noopener">' + e_(ent.link) + '</a></p>' : '') +
@@ -1532,7 +1532,7 @@
     if (pu.entrevista) {
       h += '<div class="form-grid agd-nota agd-ent">' +
         '<div class="fld"><label>Fecha de la entrevista</label><input id="agd-ent-f" type="date" value="' + e_(dmyAIso_(s.entrevistaFechaTxt) || '') + '" min="' + hoyIso_() + '" /></div>' +
-        '<div class="fld"><label>Hora (24 h)</label><input id="agd-ent-h" type="time" value="' + e_(s.entrevistaHoraTxt || '') + '" /></div>' +
+        '<div class="fld"><label for="agd-ent-hh">Hora (Hora Colombia)</label>' + horaSelHtml_('agd-ent', s.entrevistaHoraTxt || '', '') + '</div>' +
         '<div class="fld"><label>Enlace (opcional)</label><input id="agd-ent-l" type="url" maxlength="300" placeholder="https://…" value="' + e_((ent && ent.link) || '') + '" /></div>' +
         '<div class="fld"><label>Instrucciones (opcional)</label><input id="agd-ent-i" type="text" maxlength="600" value="' + e_((ent && ent.instrucciones) || '') + '" /></div>' +
         '<div class="fld agd-nota__btn"><button type="button" class="btn btn-primary" data-agd="entrevista">' + (ent ? 'Reprogramar entrevista' : 'Guardar entrevista') + '</button></div>' +
@@ -1604,11 +1604,11 @@
       return true;
     }
     if (que === 'entrevista') {
-      var f = String((m.querySelector('#agd-ent-f') || {}).value || ''), h = String((m.querySelector('#agd-ent-h') || {}).value || '');
+      var f = String((m.querySelector('#agd-ent-f') || {}).value || ''), h = horaSelLeer_('agd-ent', m);
       var l = String((m.querySelector('#agd-ent-l') || {}).value || '').trim(), ins = String((m.querySelector('#agd-ent-i') || {}).value || '').trim();
       var mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f);
       if (!mm) { Swal.fire({ icon: 'warning', title: 'Falta la fecha', text: 'Elige la fecha de la entrevista.' }); return true; }
-      if (!/^\d{1,2}:\d{2}$/.test(h)) { Swal.fire({ icon: 'warning', title: 'Falta la hora', text: 'Escribe la hora de la entrevista.' }); return true; }
+      if (!/^\d{1,2}:\d{2}$/.test(h)) { Swal.fire({ icon: 'warning', title: 'Falta la hora', text: 'Elige la hora, los minutos y AM o PM.' }); return true; }
       if (l && !/^https?:\/\//i.test(l)) { Swal.fire({ icon: 'warning', title: 'Revisa el enlace', text: 'Debe empezar por https://' }); return true; }
       escudo_(btn, function () {
         return apiPost('agEntrevista', Object.assign({ fecha: mm[3] + '/' + mm[2] + '/' + mm[1], hora: h.slice(0, 5), link: l, instrucciones: ins }, base),

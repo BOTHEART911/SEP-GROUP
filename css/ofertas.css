@@ -347,3 +347,7 @@ body.ofe-part-on #modal-nform, body.ofe-part-on #nive-visor { z-index: 9100; }
 }
 .ofe-part__card--ag { border-color: rgba(220, 38, 38, .45); }
 html[data-tema="oscuro"] .ofe-part__ag { color: #fca5a5; }
+
+/* FASE 7 · H12 — hora de la entrevista en 12 h con AM/PM. */
+.hora12 { display: flex; gap: 8px; margin: 6px 0 12px; }
+.hora12 select { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 8px; font-size: 15px; }

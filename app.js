@@ -164,6 +164,40 @@ async function apiGet(action, params = {}, opts = {}){
    devuelve su 404 de echo, se reintenta UNA vez con el MISMO rid y la
    acción no se repite (devuelve la misma respuesta). Nunca se
    reintenta un error que dio el servidor. */
+/* FASE 7 · H12 — hora de 24 h (como se guarda) a 12 h con AM/PM, solo para mostrar.
+   Lo que ya viene con AM/PM o no es una hora se devuelve igual. */
+function hora12_(h){
+  const t = String(h == null ? '' : h).trim();
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(t);
+  if (!m) return t;
+  let H = +m[1]; if (H > 23) return t;
+  const ap = H >= 12 ? 'PM' : 'AM'; H = H % 12 || 12;
+  return H + ':' + m[2] + ' ' + ap;
+}
+/* FASE 7 · H12 — selector de hora en 12 h con AM/PM explícito. Lo escogido se
+   lee en HH:mm de 24 h, que es como siempre se ha guardado. */
+function horaSelHtml_(pre, hhmm, cls){
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm || ''));
+  const H = m ? +m[1] : -1, M = m ? +m[2] : -1;
+  const ap = H >= 12 ? 'PM' : 'AM', h12 = H < 0 ? '' : (H % 12 || 12);
+  const op = (v, txt, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${txt}</option>`;
+  const mins = []; for (let i = 0; i < 60; i += 5) mins.push(i);
+  if (M >= 0 && mins.indexOf(M) < 0) { mins.push(M); mins.sort((a, b) => a - b); }
+  const c = cls ? ` class="${cls}"` : '';
+  return `<div class="hora12">
+      <select id="${pre}-hh"${c} aria-label="Hora">${op('', 'Hora', h12 === '')}${[1,2,3,4,5,6,7,8,9,10,11,12].map(x => op(x, x, x === h12)).join('')}</select>
+      <select id="${pre}-mm"${c} aria-label="Minutos">${op('', 'Min', M < 0)}${mins.map(x => op(x, String(x).padStart(2, '0'), x === M)).join('')}</select>
+      <select id="${pre}-ap"${c} aria-label="AM o PM">${op('AM', 'AM', H >= 0 && ap === 'AM')}${op('PM', 'PM', H >= 0 && ap === 'PM')}</select>
+    </div>`;
+}
+function horaSelLeer_(pre, raiz){
+  const r = raiz || document;
+  const hh = (r.querySelector('#' + pre + '-hh') || {}).value, mm = (r.querySelector('#' + pre + '-mm') || {}).value;
+  const ap = (r.querySelector('#' + pre + '-ap') || {}).value;
+  if (!hh || mm === '' || mm == null || !ap) return '';
+  let H = (+hh) % 12; if (ap === 'PM') H += 12;
+  return String(H).padStart(2, '0') + ':' + String(+mm).padStart(2, '0');
+}
 function ridNuevo_(){
   try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(_){}
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -970,6 +1004,7 @@ $('#btn-logout')?.addEventListener('click', async ()=>{
 let COM = { catalogo:null, ubic:null, registros:[], filtroTexto:'',
             filtroEstado:'__ALL__', filtroAsesor:'__ALL__',
             filtroPrograma:'__ALL__',            // Fase 25.1 — nueva pastilla
+            agenda:{ desde:'', hasta:'' },       // F7 · H12 — fecha de asesoría agendada (día o rango)
             sheetKey:null,                       // Fase 25.1 — hoja de filtros abierta
             editId:null,
             estadoBloq:false,                    // AJUSTE 09/09/2026 — candado del estado INSCRITO
@@ -1234,8 +1269,9 @@ function setFiltro_(key, valor){
    pastilla y de cada opción es exactamente lo que queda en pantalla. */
 function comTexto_(){
   const txt = normBusq_(String(COM.filtroTexto || '').trim());
-  if (!txt) return COM.registros;
-  return COM.registros.filter(r =>
+  const base = comAgendaFiltra_(COM.registros);   // F7 · H12 — antes que todo, como el buscador
+  if (!txt) return base;
+  return base.filter(r =>
     normBusq_(`${r.nombres} ${r.apellidos}`).includes(txt) ||
     String(r.whatsapp||'').includes(txt) ||
     normBusq_(r.usuarioWhatsapp).includes(txt) ||
@@ -1308,8 +1344,71 @@ function renderFiltros_(){
   if (esComercial) COM.filtroAsesor = '__ALL__';   // no puede filtrar por asesor
 
   const defs = FILTROS_DEF.filter(f => !(f.key === 'asesor' && esComercial));
-  cont.innerHTML = defs.map(fpillHtml_).join('');
+  cont.innerHTML = defs.map(fpillHtml_).join('') + comAgendaPillHtml_();
   defs.forEach(f => $('#fp-'+f.key)?.addEventListener('click', ()=> abrirSheetFiltro_(f.key)));
+  $('#fp-agenda')?.addEventListener('click', comAgendaSheet_);
+}
+
+/* ══ FASE 7 · H12 (pliego 8.5) — «Fecha de asesoría agendada» ══
+   Un día o un rango sobre la FECHA DE LA CITA (FECHA_HORA_AGENDADA, que ya
+   viene en la lista: fechaHoraAgendadaRaw), no sobre la inscripción. Filtro
+   local, sin viaje; se combina con el buscador y las tres pastillas. */
+function comAgendaFiltra_(l){
+  const a = COM.agenda || {};
+  if (!a.desde && !a.hasta) return l;
+  return l.filter(r => { const d = String(r.fechaHoraAgendadaRaw || '').slice(0, 10);
+    return d && (!a.desde || d >= a.desde) && (!a.hasta || d <= a.hasta); });
+}
+function comAgendaTxt_(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
+function comAgendaPillHtml_(){
+  const a = COM.agenda || {}, on = !!(a.desde || a.hasta);
+  const label = !on ? 'Fecha de asesoría'
+    : (a.desde && a.hasta && a.desde === a.hasta) ? 'Asesoría ' + comAgendaTxt_(a.desde)
+    : 'Asesoría ' + (a.desde ? comAgendaTxt_(a.desde) : '…') + ' – ' + (a.hasta ? comAgendaTxt_(a.hasta) : '…');
+  return `<button class="fpill ${on?'is-on':''}" id="fp-agenda" style="--fp:#263143" title="Filtrar por la fecha de la asesoría agendada" aria-haspopup="dialog">
+    <span class="fpill__ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+    <span class="fpill__label">${esc_(label)}</span>
+    ${on ? `<span class="fpill__count">${comTexto_().length}</span>` : ''}
+    ${CHEVRON_SVG}
+  </button>`;
+}
+function comAgendaSheet_(){
+  const sheet = $('#com-fsheet'), lista = $('#fsheet-list'); if (!sheet || !lista) return;
+  const borr = Object.assign({ desde:'', hasta:'' }, COM.agenda);
+  const hoy = new Date(); const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const man = new Date(hoy.getTime() + 864e5);
+  $('#fsheet-title').textContent = 'Fecha de asesoría agendada';
+  const pintar = () => {
+    const prev = COM.agenda; COM.agenda = borr; const n = comAgendaFiltra_(COM.registros).length; COM.agenda = prev;
+    lista.innerHTML = `<div class="com-ag">
+        <div class="com-ag__r">
+          <button type="button" class="fpill" data-ag="hoy">Hoy</button>
+          <button type="button" class="fpill" data-ag="man">Mañana</button>
+        </div>
+        <div class="com-ag__r">
+          <button type="button" class="btn btn-ghost" data-agr="desde">Desde: <b>${borr.desde ? comAgendaTxt_(borr.desde) : 'sin límite'}</b></button>
+          <button type="button" class="btn btn-ghost" data-agr="hasta">Hasta: <b>${borr.hasta ? comAgendaTxt_(borr.hasta) : 'sin límite'}</b></button>
+        </div>
+        <p class="com-ag__n">${(borr.desde || borr.hasta) ? n + ' con la asesoría en esas fechas (incluye ambas)' : 'Elige un día, Desde, Hasta o los dos. Es la fecha de la cita, no la de inscripción.'}</p>
+        <div class="com-ag__r">
+          <button type="button" class="btn btn-ghost" data-aga="quitar">Quitar fecha</button>
+          <button type="button" class="btn btn-primary" data-aga="aplicar">Aplicar</button>
+        </div></div>`;
+    lista.querySelectorAll('[data-ag]').forEach(b => b.addEventListener('click', () => {
+      const d = iso(b.dataset.ag === 'hoy' ? hoy : man); borr.desde = d; borr.hasta = d; pintar(); }));
+    lista.querySelectorAll('[data-agr]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.agr, y = hoy.getFullYear();
+      if (typeof RUEDA === 'undefined' || !RUEDA.abrir) return;
+      RUEDA.abrir({ modo:'fecha', titulo: k === 'desde' ? 'Desde' : 'Hasta', desde: y - 1, hasta: y + 1,
+        valor: borr[k] || '', fechaDef: (borr.desde || iso(hoy)),
+        onOk: v => { borr[k] = v || ''; if (borr.desde && borr.hasta && borr.desde > borr.hasta) { const t = borr.desde; borr.desde = borr.hasta; borr.hasta = t; } pintar(); } });
+    }));
+    lista.querySelector('[data-aga="quitar"]').addEventListener('click', () => { COM.agenda = { desde:'', hasta:'' }; cerrarSheetFiltro_(); renderFiltros_(); renderCards_(); });
+    lista.querySelector('[data-aga="aplicar"]').addEventListener('click', () => { COM.agenda = borr; cerrarSheetFiltro_(); renderFiltros_(); renderCards_(); });
+  };
+  pintar();
+  sheet.classList.remove('hidden');
+  sheet.setAttribute('aria-hidden','false');
 }
 
 function fpillHtml_(f){
@@ -2670,6 +2769,13 @@ function renderCfgGeneral_(){
     </div>
 
     <div class="cfg-card">
+      <h3 class="cfg-card__title">Prueba de inglés</h3>
+      <div class="cfg-grid">
+        ${field_('cf-ENLACE_PRUEBA_INGLES','Enlace de la prueba de inglés', g.ENLACE_PRUEBA_INGLES, 'full', 'Va en el correo de la invitación (plantilla INVITACION_PRUEBA_INGLES, marcador {enlace_prueba}). Sin este enlace, «Invitación» en Participantes no envía el correo.')}
+      </div>
+    </div>
+
+    <div class="cfg-card">
       <h3 class="cfg-card__title">📅 Agenda y reunión</h3>
       <div class="cfg-grid">
         ${field_('cf-LINK_AGENDA','Link de agenda (Perfil Apto)', g.LINK_AGENDA, 'full')}
@@ -2739,8 +2845,9 @@ function renderCfgGeneral_(){
   $('#cf-save-general').addEventListener('click', async ()=>{
     const claves = ['APP_NOMBRE','LOGO_URL','COLOR_PRIMARY','COLOR_ACCENT','EMAIL_REMITENTE','EMAIL_REMITENTE_NOMBRE',
       'EMAIL_BANNER_URL','EMAIL_FINANCIERO','LINK_AGENDA','LINK_MEET_RESPALDO','CALENDAR_ID','COMERCIAL_ACCESO_INICIO','COMERCIAL_ACCESO_FIN',
-      'BANCO_NOMBRE','BANCO_CUENTA','BANCO_TITULAR','BANCO_NIT'];
+      'BANCO_NOMBRE','BANCO_CUENTA','BANCO_TITULAR','BANCO_NIT','ENLACE_PRUEBA_INGLES'];
     const cambios = {}; claves.forEach(k => cambios[k] = $('#cf-'+k).value);
+    if (cambios.ENLACE_PRUEBA_INGLES && !/^https?:\/\//i.test(cambios.ENLACE_PRUEBA_INGLES.trim())) { Swal.fire({icon:'warning', title:'Revisa el enlace', text:'El enlace de la prueba de inglés debe empezar por https://'}); return; }
     await guardarConfig_(cambios);
   });
 
