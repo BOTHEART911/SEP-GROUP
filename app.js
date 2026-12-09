@@ -834,6 +834,11 @@ const TILES = [
   { key:'asesor', titulo:'Asesor SEP 24/7', desc:'Entrenar respuestas oficiales',
     icono:'img/asesor.svg',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true, view:'asesor' },
+  /* FASE 7 · H9 (09/12/2026) — Financiamiento INTRAX / WISE (pliego 3): Procesos
+     y Superusuario revisan documentos, viabilidad y físicos; el Contador, cuotas. */
+  { key:'financia', titulo:'Financiamiento', desc:'Plan Financiado: documentos y cuotas',
+    icono:'img/financia.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO','PROCESOS','CONTADOR'], listo:true, view:'financia' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -901,6 +906,7 @@ function pintarTiles_(u){
       else if (t.key === 'novedades'){ if (window.F7NOV) F7NOV.abrir(); }   // FASE 7 · H6 — js/novedades.js
       else if (t.key === 'ayuda'){ if (window.F7AYUDA) F7AYUDA.abrir(); }   // FASE 7 · H7 — js/ayuda.js
       else if (t.key === 'asesor'){ if (window.F7ASESOR) F7ASESOR.abrir(); }   // FASE 7 · H8 — js/asesor.js
+      else if (t.key === 'financia'){ if (window.F7FIN) F7FIN.abrir(); }   // FASE 7 · H9 — js/financia.js
     });
     grid.appendChild(tile);
   });

@@ -3,6 +3,21 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H9 — FINANCIAMIENTO INTRAX / WISE (09/12/2026 · 4). Pliego, 3.
+ *   · Inicio → «Financiamiento» (Procesos, Superusuario y Contador).
+ *     Expedientes (Procesos y Superusuario): indicadores por etapa que
+ *     filtran, alerta de oferta fuera del plan, revisar cada PDF (Aprobado
+ *     / Requiere corrección con observación y versiones), estudio de
+ *     viabilidad (Aprobada / No aprobada) y los 4 documentos físicos: con
+ *     los 4, «Financiamiento formalizado». Historial de todo.
+ *   · Cuotas (Contador y Superusuario): 5 cuotas con Pendiente / Pagada /
+ *     Vencida, registrar el pago con comprobante y anular con motivo. El
+ *     Contador no ve documentos de identidad ni certificados.
+ *   · Ofertas: con plan Financiado solo se escogen las de INTRAX y, de
+ *     WISE, las de High Sierra Pools (lo decide el servidor).
+ *   Archivos: js/financia.js, css/financia.css, img/financia.svg (nuevos),
+ *   app.js, index.html, version.js, sw.js (caché v90).
+ *
  * FASE 7 · H8 — LLAVE DE GEMINI EN AVANZADO (09/12/2026 · 3).
  *   · Configuración › Avanzado trae la tarjeta «Asesor SEP 24/7 · Gemini»
  *     para pegar ASESOR_GEMINI_KEY (solo Desarrollador).
@@ -1144,4 +1159,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.3";
+var APP_VERSION = "2026.12.09.4";

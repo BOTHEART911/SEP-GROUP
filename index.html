@@ -79,6 +79,7 @@
   <link rel="stylesheet" href="css/novedades.css" />  <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
   <link rel="stylesheet" href="css/ayuda.css" />  <!-- FASE 7 · H7 · Centro de ayuda -->
   <link rel="stylesheet" href="css/asesor.css" />  <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
+  <link rel="stylesheet" href="css/financia.css" />  <!-- FASE 7 · H9 · Financiamiento INTRAX / WISE -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -1127,6 +1128,42 @@
   </section>
 
   <!-- ============================================================
+       FASE 7 · H9 (09/12/2026) — FINANCIAMIENTO INTRAX / WISE
+       (Procesos y Superusuario: expedientes · Contador: cuotas ·
+        js/financia.js, css/financia.css)
+       ============================================================ -->
+  <section id="view-financia" class="view">
+    <header class="app-header">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h1 class="app-header__title">Financiamiento</h1>
+    </header>
+    <div class="container f7-ancho">
+      <p class="muted f7s-sub">Plan Financiado · INTRAX y WISE High Sierra Pools · documentos, viabilidad, formalización y cuotas.</p>
+      <div class="f7n-tabs" id="f7f-tabs" role="group" aria-label="Secciones"></div>
+      <div id="f7f-exp">
+        <div class="f7f-kpis" id="f7f-kpis"></div>
+        <div id="f7f-alerta"></div>
+        <div class="f7f-cuerpo">
+          <section class="f7n-card f7f-col-l">
+            <label class="f7s-lbl">Buscar<input id="f7f-q" type="search" placeholder="Nombre, N, oferta o asesor" autocomplete="off" /></label>
+            <span id="f7f-sub"></span>
+            <div id="f7f-lista"></div>
+          </section>
+          <section class="f7f-col-d" id="f7f-det" aria-live="polite"></section>
+        </div>
+      </div>
+      <div id="f7f-cuo" hidden>
+        <p class="muted f7s-sub">El Contador ve esta pestaña sola: nombre, plan, fechas, valores y comprobantes. Nada de documentos de identidad ni certificados. Las cuotas nacen al aprobar la viabilidad.</p>
+        <div class="f7f-kpis f7f-kpis--5" id="f7f-ckpis"></div>
+        <div id="f7f-cfil" role="group" aria-label="Filtros de cuotas"></div>
+        <div id="f7f-clista"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        FASE 7 · H8 (09/12/2026) — ASESOR SEP 24/7: ENTRENAMIENTO
        (Superusuario y Desarrollador · js/asesor.js, css/asesor.css)
        ============================================================ -->
@@ -1859,5 +1896,6 @@
   <script src="js/novedades.js"></script>   <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
   <script src="js/ayuda.js"></script>   <!-- FASE 7 · H7 · Centro de ayuda -->
   <script src="js/asesor.js"></script>   <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
+  <script src="js/financia.js"></script>   <!-- FASE 7 · H9 · Financiamiento INTRAX / WISE -->
 </body>
 </html>
