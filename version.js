@@ -3,6 +3,19 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H10 — DEVOLUCIONES Y PAZ Y SALVO (09/12/2026 · 5). Pliego, 4.
+ *   · Inicio → «Devoluciones» (Contador y Superusuario): indicadores por
+ *     etapa que filtran, la solicitud con su motivo, cuenta y PDF, la copia
+ *     enviada a financiero@ con su evidencia (fecha, hora, asunto, contenido,
+ *     adjuntos y huella; reenviar si no salió), los pagos que ya tiene el
+ *     Contador (solo referencia), pedir información, la decisión con lo que
+ *     autorizó Dirección (la app solo suma), el paz y salvo (generar con el
+ *     numeral 4 definitivo y verificar el firmado) e historial.
+ *   · Programar el pago (ciclo sugerido: marzo o septiembre) y registrarlo
+ *     con fecha, valor y comprobante: solo Superusuario.
+ *   Archivos: js/devol.js, css/devol.css, img/devol.svg (nuevos), app.js,
+ *   index.html, version.js, sw.js (caché v91).
+ *
  * FASE 7 · H9 — FINANCIAMIENTO INTRAX / WISE (09/12/2026 · 4). Pliego, 3.
  *   · Inicio → «Financiamiento» (Procesos, Superusuario y Contador).
  *     Expedientes (Procesos y Superusuario): indicadores por etapa que
@@ -1159,4 +1172,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.4";
+var APP_VERSION = "2026.12.09.5";

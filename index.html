@@ -80,6 +80,7 @@
   <link rel="stylesheet" href="css/ayuda.css" />  <!-- FASE 7 · H7 · Centro de ayuda -->
   <link rel="stylesheet" href="css/asesor.css" />  <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
   <link rel="stylesheet" href="css/financia.css" />  <!-- FASE 7 · H9 · Financiamiento INTRAX / WISE -->
+  <link rel="stylesheet" href="css/devol.css" />  <!-- FASE 7 · H10 · Devoluciones y paz y salvo -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -1164,6 +1165,33 @@
   </section>
 
   <!-- ============================================================
+       FASE 7 · H10 (09/12/2026) — DEVOLUCIONES Y PAZ Y SALVO
+       (Contador y Superusuario · pagar: solo Superusuario ·
+        js/devol.js, css/devol.css)
+       ============================================================ -->
+  <section id="view-devol" class="view">
+    <header class="app-header">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h1 class="app-header__title">Devoluciones</h1>
+    </header>
+    <div class="container f7-ancho">
+      <p class="muted f7s-sub">Solicitudes, liquidación autorizada por Dirección, paz y salvo y pago · Contador y Superusuario.</p>
+      <div class="f7f-kpis" id="f7d-kpis"></div>
+      <div id="f7d-alerta"></div>
+      <div class="f7f-cuerpo">
+        <section class="f7n-card f7f-col-l">
+          <label class="f7s-lbl">Buscar<input id="f7d-q" type="search" placeholder="Nombre, N o folio" autocomplete="off" /></label>
+          <span id="f7d-sub"></span>
+          <div id="f7d-lista"></div>
+        </section>
+        <section class="f7f-col-d" id="f7d-det" aria-live="polite"></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        FASE 7 · H8 (09/12/2026) — ASESOR SEP 24/7: ENTRENAMIENTO
        (Superusuario y Desarrollador · js/asesor.js, css/asesor.css)
        ============================================================ -->
@@ -1897,5 +1925,6 @@
   <script src="js/ayuda.js"></script>   <!-- FASE 7 · H7 · Centro de ayuda -->
   <script src="js/asesor.js"></script>   <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
   <script src="js/financia.js"></script>   <!-- FASE 7 · H9 · Financiamiento INTRAX / WISE -->
+  <script src="js/devol.js"></script>   <!-- FASE 7 · H10 · Devoluciones y paz y salvo -->
 </body>
 </html>

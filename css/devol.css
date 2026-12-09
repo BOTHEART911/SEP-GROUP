@@ -1,0 +1,38 @@
+/* ============================================================
+ * SEP GROUP — DEVOLUCIONES (Fase 7 · H10 · 09/12/2026)
+ * © Oscar Polanía — Experto en Soluciones Digitales
+ * Maqueta aprobada el 09/12/2026. Reusa las piezas de Financiamiento
+ * (css/financia.css: indicadores, lista, ficha, hitos, chips); aquí solo
+ * lo propio. Tokens de styles.css; sin franjas laterales ni degradados.
+ * ============================================================ */
+#view-devol .f7f-kpis { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+@media (max-width: 1200px) { #view-devol .f7f-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #view-devol .f7f-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.f7d-hitos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .f7d-hitos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.f7d-hitos li.is-mal b { color: #b91c1c; }
+#f7d-sub { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+#f7d-lista { display: flex; flex-direction: column; gap: 8px; }
+.f7d-relato { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--bg-soft); font-size: 13px; line-height: 1.55; color: var(--text-main); overflow-wrap: anywhere; }
+.f7d-huella { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.f7d-tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+.f7d-tb th { text-align: left; font-weight: 600; color: var(--text-soft); font-size: 12px; padding: 6px 6px; border-bottom: 1px solid var(--border); }
+.f7d-tb td { padding: 6px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text-main); }
+.f7d-tb td:nth-child(2), .f7d-tb td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.f7d-tb--ed td:nth-child(1) { width: 52%; }
+.f7d-tb--ed .f7f-in { min-height: 40px; }
+.f7d-tot td { font-weight: 700; border-bottom: 0; }
+.f7d-dec { border: 2px solid var(--primary); }
+.f7d-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.f7d-ops .btn { min-height: 44px; padding: 0 8px; white-space: normal; line-height: 1.2; }
+@media (max-width: 420px) { .f7d-ops { grid-template-columns: 1fr; } }
+.f7d-aut { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+@media (max-width: 520px) { .f7d-aut { grid-template-columns: 1fr; } }
+.f7d-ta { min-height: 88px; padding: 10px 12px; resize: vertical; line-height: 1.45; }
+.f7d-crece { flex: 1 1 auto; }
+.f7d-x { min-height: 40px; min-width: 40px; padding: 0; }
+.f7d-cuerpo { text-align: left; font-size: 14px; line-height: 1.55; max-height: 56vh; overflow: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* La cabecera va en fila: con la tarjeta en columna, el flex-basis de 260 px se volvía alto */
+#view-devol .f7f-cab { flex-direction: row; }

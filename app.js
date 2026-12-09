@@ -67,7 +67,9 @@ const AVION_TITULOS = {
   agenciaGuardar: 'Guardando la agencia…', agenciaLogo: 'Subiendo el logo…', agenciaAcceso: 'Guardando el acceso…',
   agenciaValores: 'Guardando los valores…', agenciasGlobal: 'Guardando la temporada…',
   /* FASE 6.7 — cuenta de cobro y cierre */
-  agPago: 'Registrando el pago…', agPagoCorregir: 'Guardando la corrección…', agCierre: 'Procesando el cierre…'
+  agPago: 'Registrando el pago…', agPagoCorregir: 'Guardando la corrección…', agCierre: 'Procesando el cierre…',
+  /* FASE 7 · H10 — devoluciones */
+  f7DevGenerar: 'Generando el paz y salvo…', f7DevPagar: 'Registrando el pago…'
 };
 function avionTitulo_(accion){
   if (AVION_TITULOS[accion]) return AVION_TITULOS[accion];
@@ -839,6 +841,11 @@ const TILES = [
   { key:'financia', titulo:'Financiamiento', desc:'Plan Financiado: documentos y cuotas',
     icono:'img/financia.svg',
     roles:['DESARROLLADOR','SUPERUSUARIO','PROCESOS','CONTADOR'], listo:true, view:'financia' },
+  /* FASE 7 · H10 (09/12/2026) — Devoluciones y paz y salvo (pliego 4): Contador y
+     Superusuario revisan y registran la decisión de Dirección; paga solo el Superusuario. */
+  { key:'devol', titulo:'Devoluciones', desc:'Solicitudes, paz y salvo y pago',
+    icono:'img/devol.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO','CONTADOR'], listo:true, view:'devol' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -907,6 +914,7 @@ function pintarTiles_(u){
       else if (t.key === 'ayuda'){ if (window.F7AYUDA) F7AYUDA.abrir(); }   // FASE 7 · H7 — js/ayuda.js
       else if (t.key === 'asesor'){ if (window.F7ASESOR) F7ASESOR.abrir(); }   // FASE 7 · H8 — js/asesor.js
       else if (t.key === 'financia'){ if (window.F7FIN) F7FIN.abrir(); }   // FASE 7 · H9 — js/financia.js
+      else if (t.key === 'devol'){ if (window.F7DEV) F7DEV.abrir(); }   // FASE 7 · H10 — js/devol.js
     });
     grid.appendChild(tile);
   });
