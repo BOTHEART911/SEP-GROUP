@@ -817,6 +817,11 @@ const TILES = [
   { key:'promociones', titulo:'Promociones', desc:'Vigencias y términos oficiales',
     icono:'img/promociones.svg',
     roles:['DESARROLLADOR','SUPERUSUARIO','CONTADOR','COMERCIAL','PROCESOS'], listo:true, view:'promociones' },
+  /* FASE 7 · H6 (08/12/2026) — Novedades SEP y reglas de avisos (7.1 y 7.2):
+     solo el Superusuario publica a todos o por segmento. */
+  { key:'novedades', titulo:'Novedades SEP', desc:'Avisos a participantes y reglas',
+    icono:'img/novedades.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true, view:'novedades' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -880,6 +885,7 @@ function pintarTiles_(u){
       else if (t.key === 'agencias'){ abrirAgencias_(); }   // FASE 6.2 — js/agencias.js
       else if (t.key === 'bot'){ abrirBots_(); }
       else if (t.key === 'promociones'){ if (window.F7PR) F7PR.abrir(); }   // FASE 7 · H5 — js/promociones.js
+      else if (t.key === 'novedades'){ if (window.F7NOV) F7NOV.abrir(); }   // FASE 7 · H6 — js/novedades.js
     });
     grid.appendChild(tile);
   });

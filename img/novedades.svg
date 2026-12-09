@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Novedades SEP">
+  <!-- megáfono de los avisos oficiales con su campana de notificación -->
+  <path d="M22 56h18l40-24v64L40 72H22a6 6 0 01-6-6v-4a6 6 0 016-6z" fill="#263143"/>
+  <path d="M40 56l40-24v64L40 72z" fill="#d6da09"/>
+  <path d="M30 72l8 26a5 5 0 004.8 3.6H50L42 72z" fill="#263143"/>
+  <path d="M92 50a18 18 0 010 28" fill="none" stroke="#263143" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="98" cy="30" r="14" fill="#ffffff" stroke="#263143" stroke-width="4"/>
+  <path d="M93 33v-6a5 5 0 0110 0v6l2 3H91z" fill="#263143"/>
+</svg>

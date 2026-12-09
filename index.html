@@ -76,6 +76,7 @@
   <link rel="stylesheet" href="css/registro-qr.css" />   <!-- FASE 7 · H4 · QR oficial de registro -->
   <link rel="stylesheet" href="css/operacion.css" />  <!-- FASE 7 · H3 · operación A -->
   <link rel="stylesheet" href="css/planes.css" />  <!-- FASE 7 · H5 · planes, servicios, upgrades y promociones -->
+  <link rel="stylesheet" href="css/novedades.css" />  <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -1091,6 +1092,92 @@
     </div>
   </section>
 
+  <!-- ============================================================
+       FASE 7 · H6 (08/12/2026) — NOVEDADES SEP Y REGLAS DE AVISOS
+       (solo Superusuario y Desarrollador · js/novedades.js, css/novedades.css)
+       ============================================================ -->
+  <section id="view-novedades" class="view">
+    <header class="app-header">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h1 class="app-header__title">Novedades SEP</h1>
+    </header>
+    <div class="container f7-ancho">
+      <p class="muted f7s-sub">Avisos oficiales a los participantes en la App SEP: a todos o por segmento. Solo Superusuario.</p>
+      <div class="f7n-tabs" id="f7n-tabs" role="group" aria-label="Secciones"></div>
+
+      <div id="f7n-pub" class="f7n-cuerpo">
+        <section class="f7n-card f7n-form">
+          <h2 id="f7n-form-tit">Nueva novedad</h2>
+          <label class="f7s-lbl" for="f7n-titulo">Título <small id="f7n-t-cont" class="f7n-cont">0 / 90</small></label>
+          <input id="f7n-titulo" type="text" maxlength="90" autocomplete="off" />
+          <label class="f7s-lbl" for="f7n-texto">Texto <small id="f7n-x-cont" class="f7n-cont">0 / 3000</small></label>
+          <textarea id="f7n-texto" rows="6" maxlength="3000"></textarea>
+          <div class="f7n-fechas">
+            <label class="f7s-lbl">Visible desde<input id="f7n-desde" type="date" /></label>
+            <label class="f7s-lbl">Visible hasta (opcional)<input id="f7n-hasta" type="date" /></label>
+            <div class="f7s-lbl">Adjunto (PDF, opcional)
+              <div class="f7n-pdf"><label class="btn btn-ghost" for="f7n-pdf">Elegir PDF</label>
+                <input id="f7n-pdf" type="file" accept="application/pdf,.pdf" class="f7-oculto" />
+                <button type="button" class="btn btn-ghost" id="f7n-quitar-pdf" hidden>Quitar</button></div>
+              <small id="f7n-pdf-txt">Ningún PDF elegido</small>
+            </div>
+          </div>
+          <span class="f7s-lbl">Destinatarios</span>
+          <div class="f7n-modo" id="f7n-modo" role="radiogroup" aria-label="Destinatarios">
+            <button type="button" class="f7n-chip" role="radio" data-modo="todos" aria-checked="false">Todos los activos · <span id="f7n-todos-n">—</span></button>
+            <button type="button" class="f7n-chip is-on" role="radio" data-modo="seg" aria-checked="true">Por segmento</button>
+          </div>
+          <div class="f7n-seg" id="f7n-seg"></div>
+          <span class="f7s-lbl">Cómo se avisa</span>
+          <label class="f7n-check"><input type="checkbox" checked disabled /> Notificación push y bandeja de la app</label>
+          <label class="f7n-check"><input type="checkbox" id="f7n-critica" /> <span><b>Novedad crítica:</b> también por correo. Úsalo solo para cambios de fecha, pagos o requisitos que no pueden esperar.</span></label>
+          <div class="f7n-botones">
+            <button type="button" class="btn btn-ghost" id="f7n-limpiar">Limpiar</button>
+            <button type="button" class="btn btn-ghost" id="f7n-borrador">Guardar borrador</button>
+            <button type="button" class="btn btn-primary" id="f7n-publicar">Publicar</button>
+          </div>
+        </section>
+        <aside class="f7n-lado">
+          <section class="f7n-card f7n-llega">
+            <span class="f7n-llega-k">LLEGA A</span>
+            <div class="f7n-llega-n"><b id="f7n-cuenta">—</b><span>participantes activos</span></div>
+            <span id="f7n-cuenta-txt"></span>
+            <span id="f7n-cuenta-push"></span>
+          </section>
+          <section class="f7n-card">
+            <h2>Así se ve en el celular</h2>
+            <div class="f7n-prev">
+              <span class="f7n-prev-ic"><img src="img/novedades.svg" alt="" width="28" height="28" /></span>
+              <span class="f7n-prev-x"><small>SEP Students · ahora</small><b id="f7n-prev-t">Título de la novedad</b><span id="f7n-prev-c">El texto aparece aquí.</span></span>
+            </div>
+            <small class="muted">Al tocarla abre la novedad dentro de la app.</small>
+          </section>
+          <section class="f7n-card"><h2>Recientes</h2><div id="f7n-recientes"></div></section>
+        </aside>
+      </div>
+
+      <div id="f7n-his" hidden></div>
+
+      <div id="f7n-reg" hidden>
+        <div class="f7n-met" id="f7n-met"></div>
+        <section class="f7n-card">
+          <div class="f7n-card-cab"><h2>Recordatorios por hito</h2><span class="muted">Se detienen solos cuando el participante cumple, se retira o cambia la fecha.</span></div>
+          <div class="f7n-row f7n-row--cab"><span>Aviso</span><span>Frecuencia</span><span>Canal</span><span>Último envío</span><span>Activo</span></div>
+          <div id="f7n-rec"></div>
+        </section>
+        <section class="f7n-card">
+          <h2>Avisos por evento</h2>
+          <div class="f7n-row f7n-row--cab"><span>Cuando pasa</span><span>&nbsp;</span><span>Canal</span><span>Último envío</span><span>Activo</span></div>
+          <div id="f7n-ev"></div>
+          <small class="muted">Todos llegan a la bandeja de la app y como push a quien activó las notificaciones; el correo sale si está marcado o si la persona no tiene las notificaciones activas. Los avisos informan: no son confirmación legal, de pago ni de visa.</small>
+        </section>
+        <div class="f7n-botones"><button type="button" class="btn btn-primary" id="f7n-reglas-guardar">Guardar reglas</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="view-promociones" class="view">
     <header class="app-header">
       <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
@@ -1699,5 +1786,6 @@
   <script src="js/servicios.js"></script>   <!-- FASE 7 · H5 · Servicios y Beneficios -->
   <script src="js/upgrades.js"></script>   <!-- FASE 7 · H5 · Upgrades y Add-ons -->
   <script src="js/promociones.js"></script>   <!-- FASE 7 · H5 · Promociones -->
+  <script src="js/novedades.js"></script>   <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
 </body>
 </html>

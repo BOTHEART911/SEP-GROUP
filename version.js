@@ -3,6 +3,19 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H6 — NOVEDADES SEP Y REGLAS DE AVISOS (08/12/2026 · 3). Pliego, 7.1 y 7.2.
+ *   · Inicio → «Novedades SEP» (solo Superusuario y Desarrollador): publicar
+ *     a todos los activos o por segmento (temporada, etapa, plan, sponsor
+ *     seleccionado, sponsor confirmado, asesor de Procesos), con el conteo
+ *     en vivo de cada pastilla, vista previa del aviso, PDF opcional y
+ *     «novedad crítica» (también por correo, en cola). Historial con
+ *     destinatarios y leídas; archivar la saca de la app de todos.
+ *   · Pestaña «Reglas de avisos»: los 9 recordatorios por hito (prendido,
+ *     frecuencia, correo) y los avisos por evento (entrevista, cita
+ *     consular, documento, cambio de oferta, pago verificado).
+ *   Archivos: js/novedades.js, css/novedades.css, img/novedades.svg
+ *   (nuevos), app.js, index.html, version.js, sw.js (caché v86).
+ *
  * FASE 7 · H5 — PLANES, CONTADOR Y SERVICIOS (08/12/2026 · 2). Pliego, 2 y 8.9.
  *   · Contador: plan deseado (Sin definir, Essential, Premium, Diamond,
  *     Financiado) con su color y el ícono solo al cumplir; add-ons con
@@ -1100,4 +1113,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.08.02";
+var APP_VERSION = "2026.12.08.03";
