@@ -3579,6 +3579,16 @@ function renderCfgAvanzado_(){
       <div class="cfg-actions"><button class="btn btn-primary" id="cf-save-crm">Guardar CRM</button></div>
     </div>
     <div class="cfg-card">
+      <h3 class="cfg-card__title">🤖 Asesor SEP 24/7 · Gemini</h3>
+      <p class="cfg-card__sub">Llave de Google AI Studio con la que el Asesor SEP 24/7 elige la respuesta oficial cuando su buscador
+        duda. Sin ella el Asesor responde solo con su buscador. A Gemini solo viajan la pregunta (sin correos, enlaces ni números)
+        y los títulos de las respuestas candidatas.</p>
+      <div class="cfg-grid">
+        ${field_('cf-ASESOR_GEMINI_KEY','ASESOR_GEMINI_KEY', a.ASESOR_GEMINI_KEY, 'full')}
+      </div>
+      <div class="cfg-actions"><button class="btn btn-primary" id="cf-save-gemini">Guardar llave</button></div>
+    </div>
+    <div class="cfg-card">
       <h3 class="cfg-card__title">🔊 Voz de los Insights (Inworld)</h3>
       <p class="cfg-card__sub">La voz que lee las respuestas del botón <b>Consultar</b>. Si apagas la voz
         o borras la clave, el botón "Escuchar" desaparece de toda la app y lo demás sigue funcionando.
@@ -3634,6 +3644,15 @@ function renderCfgAvanzado_(){
       Swal.fire({icon:'success', title:'Voz guardada',
         text:'Vuelve a abrir el panel de consultas para que tome los cambios.', timer:1600, showConfirmButton:false});
     }catch(e){ Swal.fire({icon:'error', title:'Error', text:String(e.message||e)}); }
+  });
+  $('#cf-save-gemini').addEventListener('click', async (ev)=>{
+    const btn = ev.currentTarget; if (btn.disabled) return; btn.disabled = true;
+    const cambios = { ASESOR_GEMINI_KEY: $('#cf-ASESOR_GEMINI_KEY').value.trim() };
+    try{ await apiPost('saveConfig', { usuarioId: currentUser.id, cambios, rid: 'gem'+Date.now() });
+      Object.assign(CFG.data.avanzado, cambios);
+      Swal.fire({icon:'success', title: cambios.ASESOR_GEMINI_KEY ? 'Llave guardada' : 'Llave quitada', timer:1000, showConfirmButton:false});
+    }catch(e){ Swal.fire({icon:'error', title:'Error', text:String(e.message||e)}); }
+    finally{ btn.disabled = false; }
   });
   $('#cf-save-crm').addEventListener('click', async ()=>{
     const cambios = { CRM_CHAT_URL: $('#cf-CRM_CHAT_URL').value.trim(), CRM_CHAT_URL_PROCESOS: $('#cf-CRM_CHAT_URL_PROCESOS').value.trim() };

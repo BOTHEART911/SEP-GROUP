@@ -3,6 +3,11 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H8 — LLAVE DE GEMINI EN AVANZADO (09/12/2026 · 3).
+ *   · Configuración › Avanzado trae la tarjeta «Asesor SEP 24/7 · Gemini»
+ *     para pegar ASESOR_GEMINI_KEY (solo Desarrollador).
+ *   Archivos: app.js, version.js, sw.js (caché v89).
+ *
  * FASE 7 · H8 — ASESOR SEP 24/7 (09/12/2026 · 2). Pliego, Asesor SEP.
  *   · Inicio → «Asesor SEP 24/7» (Superusuario y Desarrollador):
  *     preguntas pendientes agrupadas con sugerencia, responder con una
@@ -1139,4 +1144,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.2";
+var APP_VERSION = "2026.12.09.3";
