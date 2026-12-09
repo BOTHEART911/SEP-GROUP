@@ -235,6 +235,7 @@ function cerrarSesion_(){
   try{ uchipQuitar_(); }catch(_){}   // 05/09/2026 — que no quede la foto del anterior
   try{ if (typeof agSalir_ === 'function') agSalir_(); }catch(_){}   // FASE 6.2 — sin rastro de la agencia
   try{ if (window.F7AYUDA) F7AYUDA.salir(); }catch(_){}   // FASE 7 · H7 — sin datos del anterior
+  try{ if (window.F7ASESOR) F7ASESOR.salir(); }catch(_){}   // FASE 7 · H8 — sin datos del anterior
 }
 /* FASE 6.2 (16/10/2026) — SESIÓN CON TOKEN. */
 function sesionTk_(){ return (currentUser && currentUser.tk) ? String(currentUser.tk) : ''; }
@@ -828,6 +829,11 @@ const TILES = [
   { key:'ayuda', titulo:'Centro de ayuda', desc:'Solicitudes y calificaciones',
     icono:'img/ayuda.svg',
     roles:['DESARROLLADOR','SUPERUSUARIO','CONTADOR','COMERCIAL','PROCESOS'], listo:true, view:'ayuda' },
+  /* FASE 7 · H8 (09/12/2026) — Asesor SEP 24/7 (pliego 6.2 y 6.3): preguntas
+     pendientes, respuestas oficiales con versiones, métricas y ajustes. */
+  { key:'asesor', titulo:'Asesor SEP 24/7', desc:'Entrenar respuestas oficiales',
+    icono:'img/asesor.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true, view:'asesor' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -894,6 +900,7 @@ function pintarTiles_(u){
       else if (t.key === 'promociones'){ if (window.F7PR) F7PR.abrir(); }   // FASE 7 · H5 — js/promociones.js
       else if (t.key === 'novedades'){ if (window.F7NOV) F7NOV.abrir(); }   // FASE 7 · H6 — js/novedades.js
       else if (t.key === 'ayuda'){ if (window.F7AYUDA) F7AYUDA.abrir(); }   // FASE 7 · H7 — js/ayuda.js
+      else if (t.key === 'asesor'){ if (window.F7ASESOR) F7ASESOR.abrir(); }   // FASE 7 · H8 — js/asesor.js
     });
     grid.appendChild(tile);
   });

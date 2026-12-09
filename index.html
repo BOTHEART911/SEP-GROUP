@@ -78,6 +78,7 @@
   <link rel="stylesheet" href="css/planes.css" />  <!-- FASE 7 · H5 · planes, servicios, upgrades y promociones -->
   <link rel="stylesheet" href="css/novedades.css" />  <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
   <link rel="stylesheet" href="css/ayuda.css" />  <!-- FASE 7 · H7 · Centro de ayuda -->
+  <link rel="stylesheet" href="css/asesor.css" />  <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -1126,6 +1127,42 @@
   </section>
 
   <!-- ============================================================
+       FASE 7 · H8 (09/12/2026) — ASESOR SEP 24/7: ENTRENAMIENTO
+       (Superusuario y Desarrollador · js/asesor.js, css/asesor.css)
+       ============================================================ -->
+  <section id="view-asesor" class="view">
+    <header class="app-header">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h1 class="app-header__title">Asesor SEP 24/7</h1>
+    </header>
+    <div class="container f7-ancho">
+      <p class="muted f7s-sub">Lo que preguntan los participantes y las respuestas oficiales que lo entrenan.</p>
+      <div class="f7n-tabs" id="f7q-tabs" role="group" aria-label="Secciones"></div>
+      <div class="f7y-kpis" id="f7q-kpis"></div>
+      <div id="f7q-pend" class="f7y-cuerpo">
+        <section class="f7n-card f7y-col-l"><h2>Preguntas pendientes</h2><div id="f7q-plista" class="f7q-lista"></div></section>
+        <section class="f7n-card f7y-col-d" id="f7q-pdet"></section>
+      </div>
+      <div id="f7q-faq" class="f7y-cuerpo" hidden>
+        <section class="f7n-card f7y-col-d f7q-fcol">
+          <div class="f7y-filtros">
+            <label class="f7s-lbl">Buscar<input id="f7q-fq" type="search" placeholder="ID, pregunta o palabra de la respuesta" autocomplete="off" /></label>
+            <label class="f7s-lbl">Categoría<select id="f7q-fcat"><option value="">Todas</option></select></label>
+            <label class="f7s-lbl">Estado<select id="f7q-fest"><option value="act">Activas</option><option value="sep">Cambiadas por SEP</option><option value="borr">Borradores</option><option value="des">Desactivadas</option><option value="todas">Todas</option></select></label>
+            <button type="button" class="btn btn-primary f7q-nueva" id="f7q-fnueva">Nueva respuesta</button>
+          </div>
+          <div id="f7q-flista"></div>
+        </section>
+        <section class="f7n-card f7y-col-l f7q-fed" id="f7q-fdet"></section>
+      </div>
+      <div id="f7q-uso" class="f7q-uso" hidden></div>
+      <div id="f7q-aj" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        FASE 7 · H6 (08/12/2026) — NOVEDADES SEP Y REGLAS DE AVISOS
        (solo Superusuario y Desarrollador · js/novedades.js, css/novedades.css)
        ============================================================ -->
@@ -1821,5 +1858,6 @@
   <script src="js/promociones.js"></script>   <!-- FASE 7 · H5 · Promociones -->
   <script src="js/novedades.js"></script>   <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
   <script src="js/ayuda.js"></script>   <!-- FASE 7 · H7 · Centro de ayuda -->
+  <script src="js/asesor.js"></script>   <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
 </body>
 </html>

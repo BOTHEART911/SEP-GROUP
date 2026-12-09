@@ -3,6 +3,17 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H8 — ASESOR SEP 24/7 (09/12/2026 · 2). Pliego, Asesor SEP.
+ *   · Inicio → «Asesor SEP 24/7» (Superusuario y Desarrollador):
+ *     preguntas pendientes agrupadas con sugerencia, responder con una
+ *     respuesta nueva o una existente (y contestar las solicitudes que
+ *     llegaron desde el Asesor), descartar.
+ *   · Respuestas oficiales: buscar, editar con historial, borrador,
+ *     publicar y desactivar. La hoja oficial «FAQ SEP» nunca se toca.
+ *   · ¿Les sirvió? y Ajustes (encendido, idioma, voz, Gemini).
+ *   Archivos: js/asesor.js, css/asesor.css, img/asesor.svg (nuevos),
+ *   app.js, index.html, version.js, sw.js (caché v88).
+ *
  * FASE 7 · H7 — CENTRO DE AYUDA (09/12/2026 · 1). Pliego, 6.4 y 6.5.
  *   · Inicio → «Centro de ayuda» (todos los roles; el número rojo del tile
  *     son las solicitudes sin asignar, en vivo): indicadores que filtran,
@@ -1128,4 +1139,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.01";
+var APP_VERSION = "2026.12.09.2";
