@@ -20,7 +20,7 @@
  *   subes APP_VERSION, y servirlo viejo dejaría la app clavada en una versión
  *   antigua. Tampoco se cachea nada que lleve query string.
  * ============================================================ */
-const SEP_CACHE = 'sep-group-v86';
+const SEP_CACHE = 'sep-group-v87';
 
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
@@ -50,6 +50,7 @@ const SHELL = [
   './css/registro-qr.css', './js/registro-qr.js',   /* Fase 7 · H4 (08/12/2026) — QR de registro */
   './css/planes.css', './js/planes.js', './js/servicios.js', './js/upgrades.js', './js/promociones.js',   /* Fase 7 · H5 (08/12/2026) — planes */
   './css/novedades.css', './js/novedades.js', './img/novedades.svg',   /* Fase 7 · H6 (08/12/2026) — Novedades SEP */
+  './css/ayuda.css', './js/ayuda.js', './img/ayuda.svg',   /* Fase 7 · H7 (09/12/2026) — Centro de ayuda */
   './img/servicios.svg', './img/promociones.svg',
   './js/archivo-visor.js',                 /* Fase 6.10 (17/10/2026) — archivos privados dentro de la app */
   './img/sep_logo.png'

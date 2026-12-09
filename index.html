@@ -77,6 +77,7 @@
   <link rel="stylesheet" href="css/operacion.css" />  <!-- FASE 7 · H3 · operación A -->
   <link rel="stylesheet" href="css/planes.css" />  <!-- FASE 7 · H5 · planes, servicios, upgrades y promociones -->
   <link rel="stylesheet" href="css/novedades.css" />  <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
+  <link rel="stylesheet" href="css/ayuda.css" />  <!-- FASE 7 · H7 · Centro de ayuda -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -1093,6 +1094,38 @@
   </section>
 
   <!-- ============================================================
+       FASE 7 · H7 (09/12/2026) — CENTRO DE AYUDA
+       (solicitudes y calificaciones · js/ayuda.js, css/ayuda.css)
+       ============================================================ -->
+  <section id="view-ayuda" class="view">
+    <header class="app-header">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h1 class="app-header__title">Centro de ayuda</h1>
+    </header>
+    <div class="container f7-ancho">
+      <p class="muted f7s-sub">Solicitudes, quejas y calificaciones de los participantes. Todo entra al Superusuario, que asigna.</p>
+      <div class="f7n-tabs" id="f7y-tabs" role="group" aria-label="Secciones"></div>
+      <div id="f7y-sol">
+        <div class="f7y-kpis" id="f7y-kpis"></div>
+        <div class="f7y-cuerpo">
+          <section class="f7n-card f7y-col-l">
+            <div class="f7y-filtros">
+              <label class="f7s-lbl">Buscar<input id="f7y-q" type="search" placeholder="Folio, participante o asunto" autocomplete="off" /></label>
+              <label class="f7s-lbl">Tipo<select id="f7y-ti"></select></label>
+              <label class="f7s-lbl">Responsable<select id="f7y-re"></select></label>
+            </div>
+            <div id="f7y-lista"></div>
+          </section>
+          <section class="f7n-card f7y-col-d" id="f7y-det"></section>
+        </div>
+      </div>
+      <div id="f7y-cal" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        FASE 7 · H6 (08/12/2026) — NOVEDADES SEP Y REGLAS DE AVISOS
        (solo Superusuario y Desarrollador · js/novedades.js, css/novedades.css)
        ============================================================ -->
@@ -1135,8 +1168,8 @@
           <label class="f7n-check"><input type="checkbox" id="f7n-critica" /> <span><b>Novedad crítica:</b> también por correo. Úsalo solo para cambios de fecha, pagos o requisitos que no pueden esperar.</span></label>
           <div class="f7n-botones">
             <button type="button" class="btn btn-ghost" id="f7n-limpiar">Limpiar</button>
-            <button type="button" class="btn btn-ghost" id="f7n-borrador">Guardar borrador</button>
-            <button type="button" class="btn btn-primary" id="f7n-publicar">Publicar</button>
+            <button type="button" class="btn btn-ghost" id="f7n-borrador" disabled>Guardar borrador</button>
+            <button type="button" class="btn btn-primary" id="f7n-publicar" disabled>Publicar</button>
           </div>
         </section>
         <aside class="f7n-lado">
@@ -1173,7 +1206,7 @@
           <div id="f7n-ev"></div>
           <small class="muted">Todos llegan a la bandeja de la app y como push a quien activó las notificaciones; el correo sale si está marcado o si la persona no tiene las notificaciones activas. Los avisos informan: no son confirmación legal, de pago ni de visa.</small>
         </section>
-        <div class="f7n-botones"><button type="button" class="btn btn-primary" id="f7n-reglas-guardar">Guardar reglas</button></div>
+        <div class="f7n-botones"><button type="button" class="btn btn-primary" id="f7n-reglas-guardar" disabled>Guardar reglas</button></div>
       </div>
     </div>
   </section>
@@ -1787,5 +1820,6 @@
   <script src="js/upgrades.js"></script>   <!-- FASE 7 · H5 · Upgrades y Add-ons -->
   <script src="js/promociones.js"></script>   <!-- FASE 7 · H5 · Promociones -->
   <script src="js/novedades.js"></script>   <!-- FASE 7 · H6 · Novedades SEP y reglas de avisos -->
+  <script src="js/ayuda.js"></script>   <!-- FASE 7 · H7 · Centro de ayuda -->
 </body>
 </html>

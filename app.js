@@ -234,6 +234,7 @@ function cerrarSesion_(){
   try{ localStorage.removeItem(SESSION_KEY); }catch(_){}
   try{ uchipQuitar_(); }catch(_){}   // 05/09/2026 — que no quede la foto del anterior
   try{ if (typeof agSalir_ === 'function') agSalir_(); }catch(_){}   // FASE 6.2 — sin rastro de la agencia
+  try{ if (window.F7AYUDA) F7AYUDA.salir(); }catch(_){}   // FASE 7 · H7 — sin datos del anterior
 }
 /* FASE 6.2 (16/10/2026) — SESIÓN CON TOKEN. */
 function sesionTk_(){ return (currentUser && currentUser.tk) ? String(currentUser.tk) : ''; }
@@ -822,6 +823,11 @@ const TILES = [
   { key:'novedades', titulo:'Novedades SEP', desc:'Avisos a participantes y reglas',
     icono:'img/novedades.svg',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true, view:'novedades' },
+  /* FASE 7 · H7 (09/12/2026) — Centro de ayuda (pliego 6.4 y 6.5): el
+     Superusuario ve y asigna todo; los demás, lo suyo. */
+  { key:'ayuda', titulo:'Centro de ayuda', desc:'Solicitudes y calificaciones',
+    icono:'img/ayuda.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO','CONTADOR','COMERCIAL','PROCESOS'], listo:true, view:'ayuda' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -865,6 +871,7 @@ function pintarTiles_(u){
   visibles.forEach(t => {
     const tile = document.createElement('button');
     tile.className = 'menu-tile' + (t.listo ? '' : ' soon');
+    tile.dataset.tile = t.key;   // FASE 7 · H7 — el tile de ayuda lleva su número en vivo
     tile.innerHTML = `
       <img src="${t.icono}" alt="${t.titulo}" loading="lazy" />
       <div class="menu-tile__title">${t.titulo}</div>
@@ -886,9 +893,11 @@ function pintarTiles_(u){
       else if (t.key === 'bot'){ abrirBots_(); }
       else if (t.key === 'promociones'){ if (window.F7PR) F7PR.abrir(); }   // FASE 7 · H5 — js/promociones.js
       else if (t.key === 'novedades'){ if (window.F7NOV) F7NOV.abrir(); }   // FASE 7 · H6 — js/novedades.js
+      else if (t.key === 'ayuda'){ if (window.F7AYUDA) F7AYUDA.abrir(); }   // FASE 7 · H7 — js/ayuda.js
     });
     grid.appendChild(tile);
   });
+  if (window.F7AYUDA) F7AYUDA.tileVivo();   // FASE 7 · H7 — «sin asignar» en vivo
 }
 
 /* Refresca al usuario en sesión desde el backend (fuente de verdad: la

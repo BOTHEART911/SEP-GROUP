@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Centro de ayuda">
+  <!-- salvavidas del soporte con su globo de conversación -->
+  <circle cx="56" cy="64" r="36" fill="#263143"/>
+  <circle cx="56" cy="64" r="17" fill="#ffffff"/>
+  <path d="M30 38l14 14M82 38L68 52M30 90l14-14M82 90L68 76" stroke="#d6da09" stroke-width="12" stroke-linecap="butt"/>
+  <path d="M84 16h28a8 8 0 018 8v18a8 8 0 01-8 8h-14l-10 9v-9h-4a8 8 0 01-8-8V24a8 8 0 018-8z" fill="#ffffff" stroke="#263143" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="90" cy="33" r="3" fill="#263143"/><circle cx="98" cy="33" r="3" fill="#263143"/><circle cx="106" cy="33" r="3" fill="#263143"/>
+</svg>

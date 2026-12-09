@@ -17,6 +17,12 @@
  *     frecuencia, correo) y los avisos por evento.
  * Un viaje para abrir (f7NovInit); si la copia de participantes tiene
  * más de 5 min, se refresca de fondo.
+ * 09/12/2026 · mejora aprobada con H7:
+ *   · Archivar es al instante: la marca va directo a Firebase (/f7narch)
+ *     y la app de cada participante la esconde en vivo; la hoja y la
+ *     traza se ponen al día de fondo. Sin las reglas de Firebase, como antes.
+ *   · «Publicar», «Guardar borrador» y «Guardar las reglas» quedan
+ *     apagados hasta que hay algo que guardar.
  * ============================================================ */
 (function () {
   'use strict';
@@ -87,16 +93,25 @@
     const conPush = destinos().filter(p => p[9]).length;
     $('#f7n-cuenta-push').textContent = conPush ? conPush + ' con las notificaciones activas en su teléfono; los demás la ven en la app' + ($('#f7n-critica').checked ? ' y por correo.' : '.') : 'Todavía nadie del grupo activó las notificaciones: la ven al abrir la app' + ($('#f7n-critica').checked ? ' y por correo.' : '.');
     $('#f7n-publicar').textContent = 'Publicar a ' + n + (n === 1 ? ' participante' : ' participantes');
-    $('#f7n-publicar').disabled = !n;
+    botonesForm();
     document.querySelectorAll('#f7n-modo [data-modo]').forEach(b => { const on = b.dataset.modo === N.modo; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); });
     $('#f7n-todos-n').textContent = filas().length;
   }
+  function hayTexto() { return !!($('#f7n-titulo').value.trim() && $('#f7n-texto').value.trim()); }
+  function botonesForm() {
+    const ok = hayTexto();
+    $('#f7n-publicar').disabled = !ok || !destinos().length;
+    $('#f7n-borrador').disabled = !ok;
+  }
+  function reglasCambiaron() { return !!(N.reglas && N.d && JSON.stringify(N.reglas) !== JSON.stringify(N.d.reglas)); }
+  function botonReglas() { const b = $('#f7n-reglas-guardar'); if (b) b.disabled = !reglasCambiaron(); }
   function pintarPrevia() {
     $('#f7n-prev-t').textContent = $('#f7n-titulo').value.trim() || 'Título de la novedad';
     const x = $('#f7n-texto').value.trim();
     $('#f7n-prev-c').textContent = x ? (x.length > 110 ? x.slice(0, 110) + '…' : x) : 'El texto aparece aquí.';
     $('#f7n-t-cont').textContent = $('#f7n-titulo').value.length + ' / 90';
     $('#f7n-x-cont').textContent = $('#f7n-texto').value.length + ' / 3000';
+    if (N.d) botonesForm();
   }
   function estChip(n) {
     if (n.e === 'BORRADOR') return '<span class="f7n-tag">Borrador</span>';
@@ -146,7 +161,7 @@
   }
   function hora12(h) { const m = /^(\d{1,2}):(\d{2})/.exec(String(h || '')); if (!m) return h || '—'; const x = +m[1]; return (x % 12 || 12) + ':' + m[2] + (x >= 12 ? ' p. m.' : ' a. m.'); }
   function pdfUi() { $('#f7n-quitar-pdf').hidden = !(N.pdf || (N.edit && N.edit.pdf && !N.quitarPdf)); }
-  function pintarTodo() { pintarTabs(); pintarSegmento(); pintarPrevia(); pintarHistorial(); pintarReglas(); pdfUi(); }
+  function pintarTodo() { pintarTabs(); pintarSegmento(); pintarPrevia(); pintarHistorial(); pintarReglas(); pdfUi(); botonReglas(); }
 
   /* ---------- formulario ---------- */
   function limpiar(n) {
@@ -201,28 +216,51 @@
         text: publicar ? 'Ya está en la app de ' + d.destinos + (d.destinos === 1 ? ' participante.' : ' participantes.') + ' El push' + (body.critica ? ' y los correos salen' : ' sale') + ' en segundos.' : '', timer: 2600, showConfirmButton: false });
     } catch (e) {
       Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: String(e.message || e) });
-    } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+    } finally { btn.removeAttribute('aria-busy'); botonesForm(); }
   }
   async function archivar(id, btn) {
     const q = await Swal.fire({ icon: 'question', title: '¿Archivar la novedad?', text: 'Sale de la app de todos sus destinatarios. Queda en el historial.', showCancelButton: true, confirmButtonText: 'Archivar', cancelButtonText: 'Volver' });
     if (!q.isConfirmed || btn.disabled) return;
     btn.disabled = true;
+    const antes = (N.d.novs || []).find(x => x.id === id);
+    const poner = nv => { N.d.novs = (N.d.novs || []).map(x => x.id === id ? nv : x); pintarTabs(); pintarHistorial(); };
+    /* 1) Directo a Firebase: sale de la app de todos al instante. */
+    let directo = false;
     try {
-      const d = await apiPost('f7NovArchivar', { usuarioId: currentUser.id, id: id }, { avion: { titulo: 'Archivando…' } });
-      N.d.novs = (N.d.novs || []).map(x => x.id === id ? Object.assign({}, x, d.nov, { n: x.n, le: x.le }) : x);
-      apiPost('f7AvCola', { usuarioId: currentUser.id }, { silent: true }).catch(() => {});
-      pintarTabs(); pintarHistorial();
-    } catch (e) { btn.disabled = false; Swal.fire({ icon: 'error', title: 'No se pudo', text: String(e.message || e) }); }
+      if (typeof fbAsegurarSesion_ === 'function') {
+        await fbAsegurarSesion_();
+        await firebase.database().ref('f7narch/' + id).set(Date.now());
+        directo = true;
+      }
+    } catch (e) { directo = false; }
+    const servidor = () => apiPost('f7NovArchivar', { usuarioId: currentUser.id, id: id }, directo ? { silent: true } : { avion: { titulo: 'Archivando…' } })
+      .then(d => {
+        N.d.novs = (N.d.novs || []).map(x => x.id === id ? Object.assign({}, x, d.nov, { n: x.n, le: x.le }) : x);
+        pintarTabs(); pintarHistorial();
+        apiPost('f7AvCola', { usuarioId: currentUser.id }, { silent: true }).catch(() => {});
+      });
+    if (directo) {
+      /* 2) La hoja y la traza, de fondo; si fallan, se deshace. */
+      poner(Object.assign({}, antes, { e: 'ARCHIVADA' }));
+      servidor().catch(e => {
+        try { firebase.database().ref('f7narch/' + id).remove(); } catch (_) {}
+        poner(antes);
+        Swal.fire({ icon: 'error', title: 'No se pudo archivar', text: String(e.message || e) });
+      });
+      return;
+    }
+    try { await servidor(); }
+    catch (e) { btn.disabled = false; Swal.fire({ icon: 'error', title: 'No se pudo', text: String(e.message || e) }); }
   }
   async function guardarReglas(btn) {
     if (btn.disabled) return;
     btn.disabled = true; btn.setAttribute('aria-busy', 'true');
     try {
       const d = await apiPost('f7AvReglas', { usuarioId: currentUser.id, reglas: N.reglas }, { avion: { titulo: 'Guardando las reglas…' } });
-      N.reglas = d.reglas; N.d.reglas = d.reglas; pintarReglas();
+      N.reglas = JSON.parse(JSON.stringify(d.reglas)); N.d.reglas = d.reglas; pintarReglas();
       Swal.fire({ icon: 'success', title: 'Reglas guardadas', timer: 1300, showConfirmButton: false });
     } catch (e) { Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: String(e.message || e) }); }
-    finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+    finally { btn.removeAttribute('aria-busy'); botonReglas(); }
   }
 
   /* ---------- abrir ---------- */
@@ -262,8 +300,8 @@
       try { N.pdf = await leerPdf(t.files[0]); $('#f7n-pdf-txt').textContent = N.pdf ? N.pdf.nombre : 'Ningún PDF elegido'; pdfUi(); }
       catch (err) { N.pdf = null; t.value = ''; Swal.fire({ icon: 'warning', title: 'PDF', text: String(err.message || err) }); }
     }
-    if (t.dataset && t.dataset.cada && N.reglas) N.reglas.rec[t.dataset.cada].cada = +t.value;
-    if (t.dataset && t.dataset.corr && N.reglas) { const [a, k] = t.dataset.corr.split(':'); N.reglas[a][k].correo = t.checked; }
+    if (t.dataset && t.dataset.cada && N.reglas) { N.reglas.rec[t.dataset.cada].cada = +t.value; botonReglas(); }
+    if (t.dataset && t.dataset.corr && N.reglas) { const [a, k] = t.dataset.corr.split(':'); N.reglas[a][k].correo = t.checked; botonReglas(); }
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('button, a'); if (!b) return;
@@ -285,7 +323,7 @@
     if (b.dataset.archivar) return archivar(b.dataset.archivar, b);
     if (b.dataset.sw && N.reglas) {
       const [a, k] = b.dataset.sw.split(':'); N.reglas[a][k].on = !N.reglas[a][k].on;
-      b.classList.toggle('is-on', N.reglas[a][k].on); b.setAttribute('aria-checked', N.reglas[a][k].on); return;
+      b.classList.toggle('is-on', N.reglas[a][k].on); b.setAttribute('aria-checked', N.reglas[a][k].on); botonReglas(); return;
     }
     if (b.id === 'f7n-reglas-guardar') return guardarReglas(b);
   });

@@ -3,6 +3,21 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H7 — CENTRO DE AYUDA (09/12/2026 · 1). Pliego, 6.4 y 6.5.
+ *   · Inicio → «Centro de ayuda» (todos los roles; el número rojo del tile
+ *     son las solicitudes sin asignar, en vivo): indicadores que filtran,
+ *     lista con buscador, tipo y responsable, y la ficha para asignar,
+ *     responder, pedir información, resolver y dejar notas internas.
+ *   · La queja sobre un asesor la ve el Superusuario, nunca la persona
+ *     señalada (aunque sea Superusuario), y no se le puede asignar.
+ *   · Calificaciones: promedio por asesor y anular con motivo (solo
+ *     Superusuario, nunca una propia). Cada asesor ve solo las suyas.
+ *   · Novedades SEP: archivar es al instante (la app de los participantes
+ *     la esconde en vivo) y «Publicar», «Guardar borrador» y «Guardar las
+ *     reglas» se encienden solo cuando hay algo que guardar.
+ *   Archivos: js/ayuda.js, css/ayuda.css, img/ayuda.svg (nuevos),
+ *   js/novedades.js, app.js, index.html, version.js, sw.js (caché v87).
+ *
  * FASE 7 · H6 — NOVEDADES SEP Y REGLAS DE AVISOS (08/12/2026 · 3). Pliego, 7.1 y 7.2.
  *   · Inicio → «Novedades SEP» (solo Superusuario y Desarrollador): publicar
  *     a todos los activos o por segmento (temporada, etapa, plan, sponsor
@@ -1113,4 +1128,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.08.03";
+var APP_VERSION = "2026.12.09.01";

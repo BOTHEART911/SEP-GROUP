@@ -1,0 +1,82 @@
+/* ============================================================
+ * SEP GROUP — CENTRO DE AYUDA (Fase 7 · H7 · 09/12/2026)
+ * © Oscar Polanía — Experto en Soluciones Digitales
+ * Maqueta aprobada el 09/12/2026. Tokens de styles.css; estados con
+ * borde completo, sin franjas laterales ni degradados.
+ * ============================================================ */
+.f7y-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.f7y-kpis--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .f7y-kpis, .f7y-kpis--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.f7y-kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-card);
+  text-align: left; font: inherit; color: var(--text-main); cursor: pointer; min-height: 44px; }
+.f7y-kpi span { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.f7y-kpi b { font: 700 26px var(--font-display); font-variant-numeric: tabular-nums; }
+.f7y-kpi small { font-size: 12px; color: var(--text-soft); }
+.f7y-kpi.is-on { border: 2px solid var(--primary); }
+.f7y-kpi--fijo { cursor: default; }
+.f7y-cuerpo { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.f7y-cuerpo[hidden], #f7y-cal[hidden] { display: none; }
+.f7y-col-l { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.f7y-col-d { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.f7y-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.f7y-filtros label { flex: 1 1 140px; }
+.f7y-filtros input, .f7y-filtros select, .f7y-asig select, .f7y-col-d textarea, .f7y-nota input {
+  width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 12px; padding: 0 12px;
+  font: 400 14px var(--font-body); color: var(--text-main); background: var(--bg-card); }
+.f7y-col-d textarea { padding: 10px 12px; line-height: 1.5; resize: vertical; }
+#f7y-lista { display: flex; flex-direction: column; gap: 8px; }
+.f7y-fila { display: flex; flex-direction: column; gap: 5px; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-card);
+  text-align: left; font: inherit; color: var(--text-main); cursor: pointer; width: 100%; }
+.f7y-fila.is-on { border: 2px solid var(--primary); }
+.f7y-fila-a { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.f7y-fila-a b { font-size: 14px; }
+.f7y-fila-t { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.f7y-fila-s { font-size: 12px; color: var(--text-soft); }
+.f7y-chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--bg-soft); color: var(--text-main); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.f7y-chip--ges { background: #dbeafe; color: #1d4ed8; }
+.f7y-chip--esp { background: #ffedd5; color: #9a3412; }
+.f7y-chip--ok { background: #dcfce7; color: #15803d; }
+.f7y-chip--mal { background: #fee2e2; color: #b91c1c; }
+.f7y-det-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.f7y-det-cab h2 { flex: 1 1 260px; margin: 0; font: 600 18px var(--font-display); color: var(--text-main); overflow-wrap: anywhere; }
+.f7y-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px; }
+@media (max-width: 700px) { .f7y-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.f7y-datos div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.f7y-datos span { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.f7y-datos b { overflow-wrap: anywhere; }
+.f7y-conf { padding: 12px; border-radius: 14px; background: #fee2e2; color: #7f1d1d; font-size: 13px; line-height: 1.5; }
+.f7y-asig, .f7y-nota { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.f7y-asig label, .f7y-nota label { flex: 1 1 240px; }
+.f7y-msgs { display: flex; flex-direction: column; gap: 10px; }
+.f7y-msg { padding: 12px 14px; border-radius: 14px; background: var(--bg-soft); display: flex; flex-direction: column; gap: 6px; }
+.f7y-msg p { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.f7y-msg--sep { background: var(--bg-card); border: 1px solid var(--border-strong); }
+.f7y-msg--int { background: #fef9c3; border: 1px dashed #a16207; }
+.f7y-msg-q { font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.f7y-adj { align-self: flex-start; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--primary); font: 600 13px var(--font-body); cursor: pointer; }
+.f7y-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.f7y-traza summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-soft); min-height: 32px; }
+.f7y-traza span { display: block; font-size: 12px; color: var(--text-soft); padding: 2px 0; }
+.f7y-tabla { overflow-x: auto; }
+.f7y-tabla table { border-collapse: collapse; width: 100%; }
+.f7y-tabla th, .f7y-tabla td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+.f7y-tabla th { font-size: 12px; color: var(--text-soft); font-weight: 600; }
+#f7y-cal { display: flex; flex-direction: column; gap: 16px; }
+.f7y-calf { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 14px; }
+.f7y-calf.is-anulada { opacity: .7; }
+.f7y-calf-x { display: flex; flex-direction: column; gap: 4px; flex: 1 1 280px; min-width: 0; font-size: 14px; line-height: 1.5; }
+.f7y-calf-a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.f7y-estr { color: #a16207; letter-spacing: 1px; font-size: 15px; }
+.f7y-estr-off { color: var(--border-strong); }
+/* El número del tile: «sin asignar» (EN VIVO por Firebase). */
+.menu-tile { position: relative; }
+.f7y-badge { position: absolute; top: 8px; right: 8px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px;
+  background: #b91c1c; color: #fff; font: 700 12px var(--font-body); display: flex; align-items: center; justify-content: center; }
+html[data-tema="oscuro"] .f7y-chip--ges { background: rgba(59,130,246,.2); color: #bfdbfe; }
+html[data-tema="oscuro"] .f7y-chip--esp { background: rgba(234,88,12,.2); color: #fed7aa; }
+html[data-tema="oscuro"] .f7y-chip--ok { background: rgba(22,163,74,.2); color: #bbf7d0; }
+html[data-tema="oscuro"] .f7y-chip--mal, html[data-tema="oscuro"] .f7y-conf { background: rgba(220,38,38,.18); color: #fecaca; }
+html[data-tema="oscuro"] .f7y-msg--int { background: rgba(161,98,7,.18); border-color: #ca8a04; }
+html[data-tema="oscuro"] .f7y-estr { color: #facc15; }
+/* Botones apagados: se ven apagados (Centro de ayuda y Novedades SEP). */
+#view-ayuda .btn:disabled, #view-novedades .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; filter: none; }
