@@ -69,7 +69,9 @@ const AVION_TITULOS = {
   /* FASE 6.7 — cuenta de cobro y cierre */
   agPago: 'Registrando el pago…', agPagoCorregir: 'Guardando la corrección…', agCierre: 'Procesando el cierre…',
   /* FASE 7 · H10 — devoluciones */
-  f7DevGenerar: 'Generando el paz y salvo…', f7DevPagar: 'Registrando el pago…'
+  f7DevGenerar: 'Generando el paz y salvo…', f7DevPagar: 'Registrando el pago…',
+  /* FASE 7 · H11 — embajadores */
+  f7EmbAccion: 'Guardando…'
 };
 function avionTitulo_(accion){
   if (AVION_TITULOS[accion]) return AVION_TITULOS[accion];
@@ -846,6 +848,11 @@ const TILES = [
   { key:'devol', titulo:'Devoluciones', desc:'Solicitudes, paz y salvo y pago',
     icono:'img/devol.svg',
     roles:['DESARROLLADOR','SUPERUSUARIO','CONTADOR'], listo:true, view:'devol' },
+  /* FASE 7 · H11 (09/12/2026) — Embajadores SEP (pliego 5): referidos, niveles
+     y premios; valida, corrige con motivo, aprueba y registra la entrega el Superusuario. */
+  { key:'embaj', titulo:'Embajadores SEP', desc:'Referidos, niveles y premios',
+    icono:'img/embaj.svg',
+    roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true, view:'embaj' },
   { key:'config', titulo:'Configuración', desc:'Ajustes del sistema',
     icono:'img/base_de_datos.webp',
     roles:['DESARROLLADOR','SUPERUSUARIO'], listo:true },
@@ -915,6 +922,7 @@ function pintarTiles_(u){
       else if (t.key === 'asesor'){ if (window.F7ASESOR) F7ASESOR.abrir(); }   // FASE 7 · H8 — js/asesor.js
       else if (t.key === 'financia'){ if (window.F7FIN) F7FIN.abrir(); }   // FASE 7 · H9 — js/financia.js
       else if (t.key === 'devol'){ if (window.F7DEV) F7DEV.abrir(); }   // FASE 7 · H10 — js/devol.js
+      else if (t.key === 'embaj'){ if (window.F7EMB) F7EMB.abrir(); }   // FASE 7 · H11 — js/embajadores.js
     });
     grid.appendChild(tile);
   });

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Embajadores SEP">
+  <!-- el embajador al frente y dos referidos detrás, con su medalla -->
+  <circle cx="34" cy="46" r="14" fill="#9fb6d8"/>
+  <path d="M10 98c3-16 13-26 24-26s21 10 24 26z" fill="#9fb6d8"/>
+  <circle cx="94" cy="46" r="14" fill="#9fb6d8"/>
+  <path d="M70 98c3-16 13-26 24-26s21 10 24 26z" fill="#9fb6d8"/>
+  <circle cx="64" cy="40" r="18" fill="#263143"/>
+  <path d="M30 108c4-21 18-34 34-34s30 13 34 34z" fill="#263143"/>
+  <circle cx="64" cy="92" r="11" fill="#d6da09"/>
+  <path d="M59.5 92l3 3 6-6" stroke="#263143" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

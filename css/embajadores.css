@@ -1,0 +1,45 @@
+/* ============================================================
+ * SEP GROUP — EMBAJADORES SEP (Fase 7 · H11 · 09/12/2026)
+ * © Oscar Polanía — Experto en Soluciones Digitales
+ * Maqueta aprobada el 09/12/2026. Reusa las piezas de Financiamiento
+ * (css/financia.css: indicadores, lista, ficha, hitos, chips); aquí solo
+ * lo propio. Tokens de styles.css; sin franjas laterales ni degradados.
+ * ============================================================ */
+#view-embaj .f7f-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { #view-embaj .f7f-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #view-embaj .f7f-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#view-embaj .f7f-cab { flex-direction: row; }
+.f7e-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.f7e-top .f7s-sub { flex: 1 1 320px; margin: 0; }
+.f7e-temp-l { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-main); }
+.f7e-temp-l select { min-height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); padding: 0 12px; background: var(--bg-card); color: var(--text-main); font: 500 14px var(--font-body); }
+#f7e-sub { font-size: 13px; color: var(--text-soft); }
+#f7e-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.f7e-fchip { border: 1px solid var(--border); cursor: pointer; min-height: 36px; padding: 4px 12px; font: 600 12px var(--font-body); }
+.f7e-fchip.is-on { background: var(--primary); color: #fff; border-color: var(--primary); }
+html[data-tema="oscuro"] .f7e-fchip.is-on { color: var(--on-primary, #101822); }
+#f7e-lista { display: flex; flex-direction: column; gap: 8px; }
+.f7e-k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--text-soft); }
+.f7e-barra { height: 10px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+.f7e-barra span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.f7e-ref { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid var(--border); }
+.f7e-ref:first-of-type { border-top: 0; padding-top: 4px; }
+.f7e-chs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.f7e-reqs { display: flex; flex-wrap: wrap; gap: 6px; }
+.f7e-reqs .f7f-chip { gap: 4px; }
+.f7e-uni { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.f7e-uni .muted { font-size: 12px; margin-right: 4px; }
+.f7e-mini { min-height: 36px; padding: 0 12px; font-size: 12px; }
+.f7e-mini.is-on { border: 2px solid var(--primary); font-weight: 700; }
+.f7e-motivo { font-size: 13px; color: #9a3412; }
+html[data-tema="oscuro"] .f7e-motivo { color: #fdba74; }
+.f7e-ref .f7f-bts .btn { gap: 6px; }
+.f7e-pasos { grid-template-columns: 1fr; }
+.f7e-sv { display: flex; flex-direction: column; }
+.f7e-sv-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--border); }
+.f7e-sv-f > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; font-size: 14px; }
+.f7e-sv-f .muted { font-size: 12px; overflow-wrap: anywhere; }
+.f7e-sw { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; text-align: left; font-size: 13px; font-weight: 600; color: var(--text-main); }
+.f7e-sw textarea.f7f-in { min-height: 84px; padding: 10px 12px; resize: vertical; line-height: 1.45; }
+.f7e-hist { list-style: none; margin: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.45; max-height: 56vh; overflow: auto; }
+.f7e-hist span { color: var(--text-soft); }

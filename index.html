@@ -81,6 +81,7 @@
   <link rel="stylesheet" href="css/asesor.css" />  <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
   <link rel="stylesheet" href="css/financia.css" />  <!-- FASE 7 · H9 · Financiamiento INTRAX / WISE -->
   <link rel="stylesheet" href="css/devol.css" />  <!-- FASE 7 · H10 · Devoluciones y paz y salvo -->
+  <link rel="stylesheet" href="css/embajadores.css" />  <!-- FASE 7 · H11 · Embajadores SEP -->
   <!-- MODO OSCURO · ANTIPARPADEO (11/08)
        Deja puesto data-tema ANTES del primer pintado; si no, la app
        nace clara y parpadea a oscuro al cargar el JS. Sin elección
@@ -1192,6 +1193,36 @@
   </section>
 
   <!-- ============================================================
+       FASE 7 · H11 (09/12/2026) — EMBAJADORES SEP
+       (Superusuario y Desarrollador · js/embajadores.js, css/embajadores.css)
+       ============================================================ -->
+  <section id="view-embaj" class="view">
+    <header class="app-header">
+      <button class="app-header__back" data-go="inicio" title="Volver" aria-label="Volver al inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <h1 class="app-header__title">Embajadores SEP</h1>
+    </header>
+    <div class="container f7-ancho">
+      <div class="f7e-top">
+        <p class="muted f7s-sub" id="f7e-sub">Referidos, niveles y premios de la temporada.</p>
+        <label class="f7e-temp-l">Temporada<select id="f7e-temp"></select></label>
+        <button type="button" class="btn btn-ghost hidden" id="f7e-xls">Exportar a Excel</button>
+      </div>
+      <div class="f7f-kpis" id="f7e-kpis"></div>
+      <div id="f7e-alerta"></div>
+      <div class="f7f-cuerpo">
+        <section class="f7n-card f7f-col-l">
+          <label class="f7s-lbl">Buscar<input id="f7e-q" type="search" placeholder="Nombre, código o N" autocomplete="off" /></label>
+          <div id="f7e-chips"></div>
+          <div id="f7e-lista"></div>
+        </section>
+        <section class="f7f-col-d" id="f7e-det" aria-live="polite"></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
        FASE 7 · H8 (09/12/2026) — ASESOR SEP 24/7: ENTRENAMIENTO
        (Superusuario y Desarrollador · js/asesor.js, css/asesor.css)
        ============================================================ -->
@@ -1926,5 +1957,6 @@
   <script src="js/asesor.js"></script>   <!-- FASE 7 · H8 · Asesor SEP 24/7: entrenamiento -->
   <script src="js/financia.js"></script>   <!-- FASE 7 · H9 · Financiamiento INTRAX / WISE -->
   <script src="js/devol.js"></script>   <!-- FASE 7 · H10 · Devoluciones y paz y salvo -->
+  <script src="js/embajadores.js"></script>   <!-- FASE 7 · H11 · Embajadores SEP -->
 </body>
 </html>

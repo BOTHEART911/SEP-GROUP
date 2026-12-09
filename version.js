@@ -3,6 +3,22 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H11 — EMBAJADORES SEP (09/12/2026 · 6). Pliego, 5.
+ *   · Inicio → «Embajadores SEP» (Superusuario y Desarrollador):
+ *     indicadores que filtran (en proceso, por validar, efectivos, no
+ *     efectivos), la lista de embajadores con buscador y la ficha: avance
+ *     al nivel (Silver 6, Gold 10, Platinum 15; de otra universidad máximo
+ *     2, 3 o 4), cada referido con sus requisitos, la universidad (misma,
+ *     otra o por validar), validar como efectivo, no efectivo con motivo,
+ *     cambiar de embajador e historial.
+ *   · Premio: aprobar con vuelo o bono (sale el certificado), autorizar la
+ *     redención y registrar la entrega después del 15 de junio; reversar
+ *     con motivo.
+ *   · «Sin vincular»: los que escribieron a mano quién los refirió; se
+ *     vinculan a mano, con motivo. Exportar a Excel.
+ *   Archivos: js/embajadores.js, css/embajadores.css, img/embaj.svg
+ *   (nuevos), app.js, index.html, version.js, sw.js (caché v92).
+ *
  * FASE 7 · H10 — DEVOLUCIONES Y PAZ Y SALVO (09/12/2026 · 5). Pliego, 4.
  *   · Inicio → «Devoluciones» (Contador y Superusuario): indicadores por
  *     etapa que filtran, la solicitud con su motivo, cuenta y PDF, la copia
@@ -1172,4 +1188,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.5";
+var APP_VERSION = "2026.12.09.6";
