@@ -3,6 +3,16 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H13 — PARTICIPANTES MÁS RÁPIDO (09/12/2026 · 9).
+ *   · Participantes se abre con una lista ligera de carga única: un viaje
+ *     de ~80 KB (antes ~187 KB) y los enlaces de Drive, la clave y la
+ *     dirección llegan de fondo y se pegan solos. Volver a la vista o un
+ *     aviso EN VIVO solo preguntan si algo cambió (0,1 KB). Mismos
+ *     botones, filtros y datos: nada cambia en pantalla.
+ *   · Si el servidor todavía no tiene la ruta nueva, se carga como antes.
+ *   Archivos: js/nivel-ligera.js (nuevo), index.html, version.js, sw.js
+ *   (caché v95).
+ *
  * CRM COMERCIAL (09/12/2026 · 8).
  *   · Comercial: el botón del CRM se llama «CRM Comercial» (antes
  *     «CRM (HartSync)»).
@@ -1218,4 +1228,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.8";
+var APP_VERSION = "2026.12.09.9";
