@@ -15,6 +15,7 @@
  *     cls      clases del campo visible (las del input que reemplaza,
  *              para que se vea igual).
  *     vaciable muestra "Quitar" para dejar el campo en blanco.
+ *     min      'aaaa-mm-dd': no deja elegir días anteriores (10/12/2026).
  *     desde/hasta  años de la columna de año (por defecto actual-1 a +2;
  *              siempre incluye el año del valor guardado).
  *
@@ -96,6 +97,7 @@ var RUEDA = (function () {
       (o.vaciable ? ' data-rueda-vac="1"' : '') +
       (o.desde ? ' data-rueda-d="' + o.desde + '"' : '') +
       (o.hasta ? ' data-rueda-h="' + o.hasta + '"' : '') +
+      (o.min ? ' data-rueda-min="' + esc(o.min) + '"' : '') +
       ' placeholder="' + esc(ph) + '" value="' + esc(texto(modo, o.valor)) + '"' + dis + '>';
   }
   function ocultoDe(vis) {
@@ -305,6 +307,8 @@ var RUEDA = (function () {
     }
 
     var pk = q('#rueda-pk');
+    /* 10/12/2026 — abierta desde un modal (SweetAlert va a 13000): la rueda sube encima. */
+    pk.classList.toggle('rueda-sobre-modal', !!document.querySelector('.swal2-container.swal2-backdrop-show, body.swal2-shown'));
     var conF = S.modo !== 'hora', conH = S.modo !== 'fecha';
     pk.querySelector('.rueda-f').classList.toggle('hidden', !conF);
     pk.querySelector('.rueda-hm').classList.toggle('hidden', !conH);
@@ -359,6 +363,7 @@ var RUEDA = (function () {
       desde: +vis.getAttribute('data-rueda-d') || 0,
       hasta: +vis.getAttribute('data-rueda-h') || 0,
       vaciable: !!vis.getAttribute('data-rueda-vac'),
+      min: vis.getAttribute('data-rueda-min') || '',
       libreAnio: true,
       onOk: entregarCampo
     });

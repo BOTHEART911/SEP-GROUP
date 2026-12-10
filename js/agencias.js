@@ -1531,8 +1531,10 @@
 
     if (pu.entrevista) {
       h += '<div class="form-grid agd-nota agd-ent">' +
-        '<div class="fld"><label>Fecha de la entrevista</label><input id="agd-ent-f" type="date" value="' + e_(dmyAIso_(s.entrevistaFechaTxt) || '') + '" min="' + hoyIso_() + '" /></div>' +
-        '<div class="fld"><label for="agd-ent-hh">Hora (Hora Colombia)</label>' + horaSelHtml_('agd-ent', s.entrevistaHoraTxt || '', '') + '</div>' +
+        '<div class="fld"><label>Fecha de la entrevista</label>' + (typeof RUEDA !== 'undefined'   /* 10/12/2026: rueda iOS de la app */
+          ? RUEDA.campo({ modo: 'fecha', valor: dmyAIso_(s.entrevistaFechaTxt) || '', attrs: 'id="agd-ent-f"', titulo: 'Fecha de la entrevista', min: hoyIso_(), ph: 'Toca para elegir la fecha' })
+          : '<input id="agd-ent-f" type="date" value="' + e_(dmyAIso_(s.entrevistaFechaTxt) || '') + '" min="' + hoyIso_() + '" />') + '</div>' +
+        '<div class="fld fld-full"><label>Hora</label>' + horaSelHtml_('agd-ent', s.entrevistaHoraTxt || '') + '</div>' +
         '<div class="fld"><label>Enlace (opcional)</label><input id="agd-ent-l" type="url" maxlength="300" placeholder="https://…" value="' + e_((ent && ent.link) || '') + '" /></div>' +
         '<div class="fld"><label>Instrucciones (opcional)</label><input id="agd-ent-i" type="text" maxlength="600" value="' + e_((ent && ent.instrucciones) || '') + '" /></div>' +
         '<div class="fld agd-nota__btn"><button type="button" class="btn btn-primary" data-agd="entrevista">' + (ent ? 'Reprogramar entrevista' : 'Guardar entrevista') + '</button></div>' +

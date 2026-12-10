@@ -246,11 +246,25 @@
     return (chk && chk.checked && !sevisIncluido()) ? ADDON.SEVIS[1] : 0;
   }
 
-  /* Bloque 5: el concepto sale de los add-ons contratados o de las pruebas de inglés. */
+  /* Bloque 5: el concepto sale del catálogo de add-ons (pliego 2.4), las pruebas
+     de inglés 2 a 6 y «Otro».
+     10/12/2026 (Javier) — antes solo salían los add-ons ya contratados, así que
+     a quien no tenía ninguno solo le salían las pruebas. Ahora salen todos los
+     del catálogo que su plan no incluye: los contratados primero; uno sin
+     contratar se marca en Add-ons al añadirlo y queda contratado al Guardar
+     (así Servicios y Beneficios lo trae). El SEVIS sigue solo en el Bloque 4
+     (respuesta 3 de Javier, 07/12). «Otro» abre un campo para escribirlo:
+     se guarda con k OTRO y nunca se amarra a un servicio. */
   function conceptosB5() {
-    const inc = PLANES[planOficial()].inc;
-    const lista = F.adds.filter(k => k !== 'SEVIS' && inc.indexOf(k) < 0).map(k => ({ k: k, c: ADDON[k][0], v: 'USD ' + ADDON[k][1] }));
-    [2, 3, 4, 5, 6].forEach(n => lista.push({ k: 'PRUEBA', c: 'Prueba de inglés ' + n, v: 'COP 15.000' }));
+    const plan = planOficial(), inc = PLANES[plan].inc;
+    const rf = ((F.r && F.r.f7 && F.r.f7.srv) || []).find(x => x.k === 'RF');
+    const rfNo = (plan === 'FIN' || F.pd === 'FIN') || (rf && rf.eleg === 'NO_ELEGIBLE');
+    const cat = ADDONS.filter(k => k !== 'SEVIS' && inc.indexOf(k) < 0 && !(k === 'RF' && rfNo));
+    const contr = cat.filter(k => F.adds.indexOf(k) >= 0), resto = cat.filter(k => F.adds.indexOf(k) < 0);
+    const lista = contr.map(k => ({ k: k, c: ADDON[k][0], v: 'USD ' + ADDON[k][1], g: 'Add-ons contratados' }))
+      .concat(resto.map(k => ({ k: k, c: ADDON[k][0], v: 'USD ' + ADDON[k][1], g: 'Otros add-ons del catálogo', nuevo: true })));
+    [2, 3, 4, 5, 6].forEach(n => lista.push({ k: 'PRUEBA', c: 'Prueba de inglés ' + n, v: 'COP 15.000', g: 'Pruebas extra de inglés' }));
+    lista.push({ k: 'OTRO', c: 'Otro (escribir el concepto)', v: '', g: 'Otro' });
     return lista;
   }
   function pintarBloque5Conceptos() {
@@ -258,21 +272,44 @@
     let sel = document.querySelector('#c-pad-k');
     if (!sel) {
       sel = document.createElement('select'); sel.id = 'c-pad-k';
-      inp.insertAdjacentElement('beforebegin', sel); inp.type = 'hidden';
-      sel.addEventListener('change', () => {
-        const o = sel.selectedOptions[0];
-        inp.value = o && o.value ? o.textContent.replace(/ · .*$/, '') : '';
-      });
+      sel.setAttribute('aria-label', 'Concepto del pago adicional');
+      inp.insertAdjacentElement('beforebegin', sel);
+      inp.hidden = true; inp.placeholder = 'Escribe el concepto';
+      const aviso = document.createElement('small'); aviso.id = 'c-pad-k-aviso'; aviso.className = 'conta-hint'; aviso.hidden = true;
+      inp.insertAdjacentElement('afterend', aviso);
+      sel.addEventListener('change', alCambiarConcepto);
+      document.querySelector('#c-pad-cancel')?.addEventListener('click', () => { sel.value = ''; alCambiarConcepto(); });
       const lbl = inp.closest('.fld') && inp.closest('.fld').querySelector('label');
-      if (lbl) lbl.textContent = 'Concepto (add-on contratado o prueba de inglés)';
+      if (lbl) lbl.textContent = 'Concepto (add-on, prueba de inglés u otro)';
       const ok = document.createElement('label');
       ok.className = 'conta-chk fld-full f7p-ok100';
       ok.innerHTML = '<input type="checkbox" id="c-pad-ok100"/><span>Con este pago el servicio queda pagado al 100 % (pasa a Pagado en Servicios y Beneficios)</span>';
       const zona = document.querySelector('#c-pad-form .form-grid');
       if (zona) zona.appendChild(ok);
     }
-    const ls = conceptosB5();
-    sel.innerHTML = '<option value="">— Elige el concepto —</option>' + ls.map((x, i) => `<option value="${x.k}" data-i="${i}">${esc(x.c)} · ${esc(x.v)}</option>`).join('');
+    const ls = conceptosB5(), antes = sel.value;
+    const grupos = [];
+    ls.forEach((x, i) => { let g = grupos.find(y => y.g === x.g); if (!g) grupos.push(g = { g: x.g, ops: [] }); g.ops.push(`<option value="${x.k}" data-i="${i}"${x.nuevo ? ' data-nuevo="1"' : ''}>${esc(x.c)}${x.v ? ' · ' + esc(x.v) : ''}</option>`); });
+    sel.innerHTML = '<option value="">— Elige el concepto —</option>' + grupos.map(g => `<optgroup label="${esc(g.g)}">${g.ops.join('')}</optgroup>`).join('');
+    if (antes && [...sel.options].some(o => o.value === antes)) sel.value = antes;
+    alCambiarConcepto();
+  }
+  function alCambiarConcepto() {
+    const sel = document.querySelector('#c-pad-k'), inp = document.querySelector('#c-pad-c');
+    const aviso = document.querySelector('#c-pad-k-aviso'), ok = document.querySelector('#c-pad-ok100');
+    if (!sel || !inp) return;
+    const o = sel.selectedOptions[0], k = sel.value;
+    const otro = k === 'OTRO';
+    inp.hidden = !otro;
+    if (otro) { if (inp.dataset.auto === '1') inp.value = ''; inp.dataset.auto = ''; setTimeout(() => inp.focus(), 0); }
+    else { inp.value = o && k ? o.textContent.replace(/ · .*$/, '') : ''; inp.dataset.auto = '1'; }
+    const nuevo = !!(o && o.dataset.nuevo);
+    if (aviso) {
+      aviso.hidden = !(nuevo || otro);
+      aviso.textContent = nuevo ? 'Este add-on no está marcado como contratado: al añadir el pago se marca en Add-ons y queda contratado al pulsar Guardar.'
+        : otro ? 'Escribe el concepto (máx. 120 caracteres). Queda en la ficha y en el Excel; no cambia Servicios y Beneficios.' : '';
+    }
+    if (ok) { const lab = ok.closest('label'); if (lab) lab.hidden = !k || k === 'PRUEBA' || otro; if (!k || k === 'PRUEBA' || otro) ok.checked = false; }
   }
   /* contaPadAnadir_ pide el concepto, la moneda y el comprobante; aquí se
      le suma a qué add-on va y si queda al 100 %. */
@@ -280,9 +317,15 @@
     const sel = document.querySelector('#c-pad-k'); if (!sel) return p;
     if (sel.value) p.k = sel.value;
     const ok = document.querySelector('#c-pad-ok100');
-    if (ok && ok.checked && p.k && p.k !== 'PRUEBA') p.ok = 1;
+    if (ok && ok.checked && p.k && p.k !== 'PRUEBA' && p.k !== 'OTRO') p.ok = 1;
     if (ok) ok.checked = false;
+    /* Add-on del catálogo sin contratar: se marca en Add-ons (se contrata al Guardar). */
+    if (p.k && ADDON[p.k] && F.adds.indexOf(p.k) < 0) {
+      const c = document.querySelector('.c-adds[data-k="' + p.k + '"]');
+      if (c && !c.disabled) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
     sel.value = '';
+    alCambiarConcepto();
     return p;
   }
   function padEtiqueta(p) {

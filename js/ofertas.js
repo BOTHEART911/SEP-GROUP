@@ -1466,6 +1466,16 @@ async function enviarAplicacion_(idRegistro, excepcion, motivo) {
 
 /* Qué se le dice al usuario sobre el aviso: la verdad, no un "listo"
    genérico. Si el WhatsApp no salió, se dice y por qué. */
+async function ofeAvisoDeCola_(id) {
+  let a = null;
+  try {
+    const out = await apiPost('f7MsjCola', { usuarioId: currentUser.id }, { silent: true });
+    a = out && out.ent && out.ent[id];
+  } catch (e) { /* el reloj de 30 min la vacía de respaldo */ }
+  if (!a || a.omitido) return;
+  const ok = a.correo && a.whatsapp;
+  Swal.fire({ toast: true, position: 'top', icon: ok ? 'success' : 'warning', title: ok ? 'Aviso de la entrevista enviado' : 'Aviso de la entrevista', text: ofeTextoAviso_(a), showConfirmButton: false, timer: ok ? 2200 : 6000 });
+}
 function ofeTextoAviso_(a) {
   if (!a) return '';
   if (a.whatsapp && a.correo) return 'Se le avisó por WhatsApp y correo.';
@@ -1507,15 +1517,24 @@ async function ofePartSponsor_(p) {
   await ofePartLlamar_('marcarAplicadaSponsor', { id: p.id, nota: r.value || '' }, 'Aplicación registrada');
 }
 
+/* 10/12/2026 (Javier) — fecha con la rueda iOS de la app (como los demás
+   campos de fecha) y hora con el selector táctil de AM/PM (app.js). Lo que
+   viaja no cambia: fecha dd/mm/aaaa y hora HH:mm de 24 h. */
+function ofeDmyAIso_(t) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(t || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+function ofeHoyIso_() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 async function ofePartEntrevista_(p) {
   const e = p.entrevista || {};
+  const fIso = ofeDmyAIso_(e.fecha);
   const r = await Swal.fire({
     title: (e.fecha ? 'Reprogramar' : 'Agendar') + ' entrevista', width: 620,
-    html: `<div style="text-align:left;font-size:14px">
-        <label>Fecha (dd/mm/aaaa)</label>
-        <input id="sw-ent-f" class="swal2-input" placeholder="05/09/2026" value="${esc_(e.fecha || '')}">
-        <label for="sw-ent-hh">Hora (Hora Colombia)</label>
-        ${horaSelHtml_('sw-ent', e.hora, 'swal2-select')}
+    customClass: { popup: 'ofe-ent-pop' },
+    html: `<div class="ofe-ent">
+        <label class="ofe-ent__lbl">Fecha</label>
+        ${typeof RUEDA !== 'undefined'
+          ? RUEDA.campo({ modo: 'fecha', valor: fIso, attrs: 'id="sw-ent-f"', cls: 'swal2-input ofe-ent__fecha', titulo: 'Fecha de la entrevista', min: fIso && fIso < ofeHoyIso_() ? fIso : ofeHoyIso_(), ph: 'Toca para elegir la fecha' })
+          : `<input id="sw-ent-f" type="date" class="swal2-input" value="${esc_(fIso)}">`}
+        <label class="ofe-ent__lbl">Hora</label>
+        ${horaSelHtml_('sw-ent', e.hora)}
         <label>Enlace de la entrevista (opcional)</label>
         <input id="sw-ent-l" class="swal2-input" placeholder="https://…" value="${esc_(e.link || '')}">
         <label>Instrucciones para el participante</label>
@@ -1525,10 +1544,11 @@ async function ofePartEntrevista_(p) {
       </div>`,
     showCancelButton: true, confirmButtonText: 'Guardar y avisar', cancelButtonText: 'Cancelar',
     preConfirm: () => {
-      const f = document.querySelector('#sw-ent-f').value.trim();
+      const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(document.querySelector('#sw-ent-f').value.trim());
       const h = horaSelLeer_('sw-ent');
-      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(f)) { Swal.showValidationMessage('La fecha va en dd/mm/aaaa.'); return false; }
-      if (!h) { Swal.showValidationMessage('Elige la hora, los minutos y AM o PM.'); return false; }
+      if (!iso) { Swal.showValidationMessage('Elige la fecha de la entrevista.'); return false; }
+      if (!h) { Swal.showValidationMessage('Elige la hora, los minutos y si es AM o PM.'); return false; }
+      const f = iso[3] + '/' + iso[2] + '/' + iso[1];
       return {
         fecha: f, hora: h,
         link: document.querySelector('#sw-ent-l').value.trim(),
@@ -1705,7 +1725,14 @@ async function ofePartLlamar_(accion, datos, titulo) {
       recargarParticipantes_(true);
       recargarOfertas_(true);
     }
-    Swal.fire({ icon: 'success', title: titulo, text: ofeTextoAviso_(d && d.aviso) });
+    if (d && d.cola && d.aviso && d.aviso.cola) {
+      /* 10/12/2026 — el servidor ya guardó; el correo y el WhatsApp salen de
+         fondo (f7MsjCola) y aquí se dice por cuál salió. */
+      Swal.fire({ toast: true, position: 'top', icon: 'success', title: titulo, text: 'El aviso sale por correo y WhatsApp en segundos.', showConfirmButton: false, timer: 2200 });
+      ofeAvisoDeCola_(datos.id);
+    } else {
+      Swal.fire({ icon: 'success', title: titulo, text: ofeTextoAviso_(d && d.aviso) });
+    }
   } catch (e) {
     Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: String(e.message || e) });
   } finally {

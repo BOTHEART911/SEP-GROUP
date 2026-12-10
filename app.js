@@ -175,26 +175,62 @@ function hora12_(h){
   return H + ':' + m[2] + ' ' + ap;
 }
 /* FASE 7 · H12 — selector de hora en 12 h con AM/PM explícito. Lo escogido se
-   lee en HH:mm de 24 h, que es como siempre se ha guardado. */
-function horaSelHtml_(pre, hhmm, cls){
+   lee en HH:mm de 24 h, que es como siempre se ha guardado.
+   10/12/2026 (Javier) — antes eran tres listas y la de AM/PM se cortaba a la
+   derecha del modal: quedaba AM sin que nadie lo viera. Ahora es una tarjeta
+   que se toca: Mañana/Tarde en grande (sin valor por defecto: hay que
+   elegirlo), las 12 horas y los minutos de 5 en 5, y la hora escogida se lee
+   arriba en grande con «Hora Colombia». Los mismos ids (-hh, -mm, -ap) en
+   campos ocultos: horaSelLeer_ y quien la usa no cambian. */
+function horaSelHtml_(pre, hhmm){
   const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm || ''));
   const H = m ? +m[1] : -1, M = m ? +m[2] : -1;
-  const ap = H >= 12 ? 'PM' : 'AM', h12 = H < 0 ? '' : (H % 12 || 12);
-  const op = (v, txt, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${txt}</option>`;
+  const ap = H < 0 ? '' : (H >= 12 ? 'PM' : 'AM'), h12 = H < 0 ? '' : (H % 12 || 12);
   const mins = []; for (let i = 0; i < 60; i += 5) mins.push(i);
   if (M >= 0 && mins.indexOf(M) < 0) { mins.push(M); mins.sort((a, b) => a - b); }
-  const c = cls ? ` class="${cls}"` : '';
-  return `<div class="hora12">
-      <select id="${pre}-hh"${c} aria-label="Hora">${op('', 'Hora', h12 === '')}${[1,2,3,4,5,6,7,8,9,10,11,12].map(x => op(x, x, x === h12)).join('')}</select>
-      <select id="${pre}-mm"${c} aria-label="Minutos">${op('', 'Min', M < 0)}${mins.map(x => op(x, String(x).padStart(2, '0'), x === M)).join('')}</select>
-      <select id="${pre}-ap"${c} aria-label="AM o PM">${op('AM', 'AM', H >= 0 && ap === 'AM')}${op('PM', 'PM', H >= 0 && ap === 'PM')}</select>
+  const chip = (g, v, txt, sel, extra) => `<button type="button" class="h12-chip${extra || ''}" data-h12="${g}" data-v="${v}" aria-pressed="${sel ? 'true' : 'false'}">${txt}</button>`;
+  return `<div class="h12" data-h12-pre="${pre}" role="group" aria-label="Hora de la entrevista (Hora Colombia)">
+      <input type="hidden" id="${pre}-hh" value="${h12}"><input type="hidden" id="${pre}-mm" value="${M < 0 ? '' : M}"><input type="hidden" id="${pre}-ap" value="${ap}">
+      <div class="h12-top">
+        <output class="h12-vista" id="${pre}-vista" aria-live="polite">${horaSelTxt_(h12, M, ap)}</output>
+        <div class="h12-ap" role="radiogroup" aria-label="Mañana o tarde">
+          ${chip('ap', 'AM', '<b>AM</b><small>mañana</small>', ap === 'AM', ' h12-chip--ap')}${chip('ap', 'PM', '<b>PM</b><small>tarde y noche</small>', ap === 'PM', ' h12-chip--ap')}
+        </div>
+      </div>
+      <div class="h12-lbl">Hora</div>
+      <div class="h12-grid">${[1,2,3,4,5,6,7,8,9,10,11,12].map(x => chip('hh', x, x, x === h12)).join('')}</div>
+      <div class="h12-lbl">Minutos</div>
+      <div class="h12-grid">${mins.map(x => chip('mm', x, ':' + String(x).padStart(2, '0'), x === M)).join('')}</div>
     </div>`;
 }
+function horaSelTxt_(h, m, ap){
+  const sinH = h === '' || h == null, sinM = m === '' || m == null || m < 0;
+  const hh = sinH ? '' : h, mm = sinM ? '00' : String(m).padStart(2, '0');
+  if (sinH && sinM && !ap) return `<span class="h12-vista__h is-falta">Elige la hora</span><span class="h12-vista__tz">Hora Colombia</span>`;
+  return `<span class="h12-vista__h">${sinH ? '?' : hh}:${mm}</span><span class="h12-vista__ap${ap ? '' : ' is-falta'}">${ap || 'AM o PM'}</span><span class="h12-vista__tz">Hora Colombia</span>`;
+}
+/* Un solo oyente para toda la app (sirve en modales que se pintan después). */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('.h12-chip');
+  if (!b) return;
+  const caja = b.closest('.h12'); if (!caja) return;
+  const pre = caja.dataset.h12Pre, g = b.dataset.h12;
+  const inp = caja.querySelector('#' + pre + '-' + g); if (!inp) return;
+  inp.value = b.dataset.v;
+  caja.querySelectorAll('.h12-chip[data-h12="' + g + '"]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  const v = id => (caja.querySelector('#' + pre + '-' + id) || {}).value;
+  const vista = caja.querySelector('#' + pre + '-vista');
+  if (vista) vista.innerHTML = horaSelTxt_(v('hh'), v('mm') === '' ? -1 : +v('mm'), v('ap'));
+  caja.classList.remove('is-error');
+});
 function horaSelLeer_(pre, raiz){
   const r = raiz || document;
   const hh = (r.querySelector('#' + pre + '-hh') || {}).value, mm = (r.querySelector('#' + pre + '-mm') || {}).value;
   const ap = (r.querySelector('#' + pre + '-ap') || {}).value;
-  if (!hh || mm === '' || mm == null || !ap) return '';
+  if (!hh || mm === '' || mm == null || !ap) {
+    const c = r.querySelector('.h12[data-h12-pre="' + pre + '"]'); if (c) c.classList.add('is-error');
+    return '';
+  }
   let H = (+hh) % 12; if (ap === 'PM') H += 12;
   return String(H).padStart(2, '0') + ':' + String(+mm).padStart(2, '0');
 }

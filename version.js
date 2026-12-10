@@ -3,6 +3,24 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * AJUSTES DE JAVIER TRAS LA FASE 7 (10/12/2026 · 2).
+ *   · Agendar entrevista (Ofertas y Subagencias): la fecha con la rueda
+ *     iOS de la app y la hora con un selector táctil: AM o PM en grande y
+ *     obligatorio (ya no queda AM por defecto), las 12 horas, los minutos
+ *     de 5 en 5 y la hora escogida en grande con «Hora Colombia». Nada se
+ *     sale del modal en el celular.
+ *   · Guardar la entrevista ya no espera el correo ni el WhatsApp: salen de
+ *     fondo y la app avisa por cuál salió. El aviso trae al final las fechas
+ *     de disponibilidad del formulario del participante.
+ *   · Contador › Bloque 5: en «Concepto» salen los add-ons del catálogo
+ *     (Visa Confidence Pack, Embassy Experience, Flight Assistance, Curso de
+ *     inglés, Reembolso Flexible si aplica), las pruebas de inglés 2 a 6 y
+ *     «Otro», que abre un campo para escribir el concepto. Un add-on sin
+ *     contratar se marca en Add-ons al añadirlo. El SEVIS sigue en el
+ *     Bloque 4.
+ *   Archivos: app.js, js/ofertas.js, js/agencias.js, js/planes.js,
+ *   js/rueda.js, css/ofertas.css, version.js, sw.js (caché v97).
+ *
  * FASE 7 · H11 — EMBAJADORES CON EL PDF OFICIAL (10/12/2026 · 1).
  *   · Embajadores SEP: el premio de cada nivel como dice el PDF (Silver
  *     vuelo solo ida o bono USD 300; Gold vuelo ida y regreso con maleta
@@ -1239,4 +1257,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.10.1";
+var APP_VERSION = "2026.12.10.2";

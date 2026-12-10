@@ -348,6 +348,39 @@ body.ofe-part-on #modal-nform, body.ofe-part-on #nive-visor { z-index: 9100; }
 .ofe-part__card--ag { border-color: rgba(220, 38, 38, .45); }
 html[data-tema="oscuro"] .ofe-part__ag { color: #fca5a5; }
 
-/* FASE 7 · H12 — hora de la entrevista en 12 h con AM/PM. */
-.hora12 { display: flex; gap: 8px; margin: 6px 0 12px; }
-.hora12 select { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 8px; font-size: 15px; }
+/* FASE 7 · H12 — hora de la entrevista en 12 h con AM/PM.
+   10/12/2026 (Javier) — selector táctil: AM/PM grande y obligatorio, horas y
+   minutos en botones, y la hora escogida se lee arriba. Nada se sale del modal. */
+.h12 { margin: 4px 0 14px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--bg-card); text-align: left; min-width: 0; }
+.h12-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.h12-vista { flex: 1 1 150px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.h12-vista__h { font: 600 30px/1.1 var(--font-display); color: var(--text-main); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.h12-vista__ap { font: 700 17px/1 var(--font-display); color: var(--text-main); }
+.h12-vista__h.is-falta { font-size: 20px; font-weight: 600; color: var(--text-soft); letter-spacing: 0; }
+.h12-vista__ap.is-falta { color: var(--text-soft); font-weight: 600; font-size: 14px; }
+.h12-vista__tz { flex-basis: 100%; font-size: 12px; font-weight: 600; color: var(--text-soft); letter-spacing: .3px; }
+.h12-ap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 200px; }
+.h12-lbl { margin: 8px 0 6px; font-size: 12px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: .6px; }
+.h12-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.h12-chip { min-height: 44px; min-width: 0; margin: 0; padding: 0 2px; border: 1px solid var(--border-strong); border-radius: 10px;
+  background: var(--bg-card); color: var(--text-main); font: 600 15px/1 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background-color .15s cubic-bezier(.2,.8,.2,1), border-color .15s cubic-bezier(.2,.8,.2,1); }
+.h12-chip:hover { border-color: var(--primary); }
+.h12-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.h12-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.h12-chip--ap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; }
+.h12-chip--ap b { font: 700 17px/1 var(--font-display); }
+.h12-chip--ap small { font-size: 11.5px; font-weight: 500; opacity: .85; }
+.h12.is-error .h12-ap .h12-chip[aria-pressed="false"] { border-color: var(--error); }
+.h12.is-error { border-color: var(--error); }
+html[data-tema="oscuro"] .h12-chip[aria-pressed="true"] { color: var(--on-primary, #101822); }
+@media (prefers-reduced-motion: reduce) { .h12-chip { transition: none; } }
+
+/* Modal de la entrevista: todo cabe en el ancho (antes la 3.ª lista se cortaba). */
+.ofe-ent { text-align: left; font-size: 14px; min-width: 0; }
+.ofe-ent label { display: block; margin: 0 0 4px; font-weight: 600; color: var(--text-main); }
+.ofe-ent__lbl { font-size: 12px !important; font-weight: 700 !important; color: var(--text-soft) !important; text-transform: uppercase; letter-spacing: .6px; }
+.ofe-ent .swal2-input, .ofe-ent .swal2-textarea { display: block; width: 100%; max-width: 100%; box-sizing: border-box; margin: 0 0 14px; }
+.ofe-ent .ofe-ent__fecha { min-height: 48px; font: 600 16px var(--font-body); }
+.ofe-ent-pop .swal2-html-container { overflow-x: hidden; margin: 1em 1.2em .3em; }

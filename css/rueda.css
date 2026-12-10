@@ -30,3 +30,6 @@
 @supports (padding: max(0px)) {
   .rueda-pk .iosp-card { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 }
+
+/* 10/12/2026 — rueda abierta desde un modal de SweetAlert (z-index 13000). */
+.rueda-pk.rueda-sobre-modal { z-index: 13100; }
