@@ -3,6 +3,17 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * FASE 7 · H11 — EMBAJADORES CON EL PDF OFICIAL (10/12/2026 · 1).
+ *   · Embajadores SEP: el premio de cada nivel como dice el PDF (Silver
+ *     vuelo solo ida o bono USD 300; Gold vuelo ida y regreso con maleta
+ *     o bono USD 500; Platinum vuelo + bono adicional USD 500, sin elegir).
+ *   · El premio se aprueba después del corte del 15 de junio; la
+ *     redención espera a que los referidos Financiados terminen sus
+ *     cuotas (ya no se autoriza «con motivo»). Si el embajador sube de
+ *     nivel con el premio aprobado, se ofrece aprobarlo de nuevo.
+ *   · Requisitos del referido: «Pagos en Colombia» y «Resultado de visa».
+ *   Archivos: js/embajadores.js, version.js, sw.js (caché v96).
+ *
  * FASE 7 · H13 — PARTICIPANTES MÁS RÁPIDO (09/12/2026 · 9).
  *   · Participantes se abre con una lista ligera de carga única: un viaje
  *     de ~80 KB (antes ~187 KB) y los enlaces de Drive, la clave y la
@@ -1228,4 +1239,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.9";
+var APP_VERSION = "2026.12.10.1";

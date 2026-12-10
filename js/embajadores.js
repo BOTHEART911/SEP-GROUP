@@ -25,7 +25,7 @@
   const $ = s => document.querySelector(s);
   const esc = s => esc_(s);
   const ES = { EN: ['En proceso', 'viab'], POR: ['Por validar', 'corr'], EF: ['Efectivo', 'ok'], NO: ['No efectivo', 'mal'] };
-  const REQ = [['INS', 'Inscripción pagada'], ['CTR', 'Contrato aceptado'], ['OFE', 'Oferta pagada'], ['SPO', 'Contratado por el sponsor'], ['TOT', 'Pago total'], ['VIS', 'Visa aprobada']];
+  const REQ = [['INS', 'Inscripción pagada'], ['CTR', 'Contrato aceptado'], ['OFE', 'Oferta pagada'], ['SPO', 'Contratado por el sponsor'], ['TOT', 'Pagos en Colombia'], ['VIS', 'Resultado de visa']];
   const UNI = { MISMA: ['Misma universidad', 'ok'], OTRA: ['Otra universidad', 'viab'], PEND: ['Universidad por validar', 'corr'] };
   const PLAN = { ESS: 'Essential', PRE: 'Premium', DIA: 'Diamond', FIN: 'Financiado', SIN: 'Plan sin definir' };
   const PRE = { ALC: 'Alcanzado', APR: 'Aprobado', AUT: 'Autorizado para redención', ENT: 'Entregado' };
@@ -128,16 +128,27 @@
       ${r.m ? `<span class="f7e-motivo">${esc(r.m)}${r.man && r.man.por ? ' · ' + esc(r.man.por) + ' · ' + esc(r.man.f) : ''}</span>` : ''}
       <div class="f7e-reqs">${req}</div>${uni}<div class="f7f-bts">${bts}</div></div>`;
   }
+  /* 10/12/2026 — PDF oficial: premio por nivel (Platinum = vuelo + bono adicional),
+     premios después del corte y redención frenada por referidos Financiados con cuotas pendientes. */
+  const nivelDe = k => ((F.d && F.d.niveles) || []).find(L => L.k === k) || null;
+  const opcTxt = (L, o) => !L || !L.v ? '' : (L.extra ? L.v + ' + bono adicional USD ' + L.extra : (o === 'BONO' ? 'Bono USD ' + L.bono : (o === 'VUELO' ? L.v : '')));
+  function botonesAprobar(k) {
+    const L = nivelDe(k); if (!L) return '';
+    const ops = L.opc || ['VUELO', 'BONO'];
+    return ops.map(o => `<button type="button" class="btn btn-primary" data-pre="APROBAR" data-opc="${o}" data-niv="${esc(L.k)}">${L.extra ? 'Aprobar vuelo + bono USD ' + L.extra : (o === 'VUELO' ? 'Aprobar con vuelo' : 'Aprobar con bono' + (L.bono ? ' USD ' + L.bono : ''))}</button>`).join('');
+  }
   function premioHtml(x) {
     const p = x.premio, corte = F.d.corte, pasado = F.d.hoy > corte;
     const pasos = ['ALC', 'APR', 'AUT', 'ENT'], i = p ? pasos.indexOf(p.e) : -1;
-    const det = { ALC: 'Lo marca la app al llegar a 6, 10 o 15 efectivos.', APR: p && p.apr ? p.apr.por + ' · ' + p.apr.f + (p.opc ? ' · ' + (p.opc === 'VUELO' ? 'vuelo' : 'bono') : '') : 'Eliges vuelo o bono. Sale el certificado.',
-      AUT: p && p.aut ? p.aut.por + ' · ' + p.aut.f + (p.aut.forz ? ' · con motivo: ' + p.aut.m : '') : (x.finE ? 'Financiado: con pagos y proceso en Colombia completos.' : 'Para redimir el premio.'),
+    const finTxt = n => n === 1 ? '1 referido Financiado aún no termina sus cuotas' : n + ' referidos Financiados aún no terminan sus cuotas';
+    const det = { ALC: p && p.e === 'ALC' && p.det ? p.det + '.' : 'Lo marca la app al llegar a 6, 10 o 15 efectivos.',
+      APR: p && p.apr ? p.apr.por + ' · ' + p.apr.f + (p.det ? ' · ' + p.det : '') : 'Después del ' + fechaLarga(corte) + '. Sale el certificado.',
+      AUT: p && p.aut ? p.aut.por + ' · ' + p.aut.f + (p.aut.forz ? ' · con motivo: ' + p.aut.m : '') : (x.finE ? 'Con los referidos Financiados al día en todas sus cuotas.' : 'Para redimir el premio.'),
       ENT: p && p.ent ? p.ent.f + ' · ' + p.ent.nota : 'Con soporte, después del ' + fechaLarga(corte) + '.' };
     const hitos = `<ol class="f7f-hitos f7e-pasos">${pasos.map((k, j) => `<li class="${j <= i ? 'is-ok' : (j === i + 1 ? 'is-act' : '')}"><b>${PRE[k]}</b><span>${esc(det[k])}</span></li>`).join('')}</ol>`;
     let acc = '';
-    if (p && p.e === 'ALC') acc = `<div class="f7f-bts"><button type="button" class="btn btn-primary" data-pre="APROBAR" data-opc="VUELO">Aprobar con vuelo</button><button type="button" class="btn btn-primary" data-pre="APROBAR" data-opc="BONO">Aprobar con bono</button></div>`;
-    else if (p && p.e === 'APR') acc = `<div class="f7f-bts"><button type="button" class="btn btn-primary" data-pre="AUTORIZAR">Autorizar la redención</button>${p.cert ? '' : '<span class="muted">El certificado no se generó: apruébalo de nuevo.</span>'}</div>${x.finE && !x.finOk ? '<span class="f7e-motivo">Es Financiado y aún no completa pagos y proceso en Colombia: autorizarlo pide motivo.</span>' : ''}`;
+    if (p && p.e === 'ALC') acc = pasado ? `<div class="f7f-bts">${botonesAprobar(p.nivel)}</div>` : `<span class="muted">El premio se aprueba después del ${esc(fechaLarga(corte))}, cuando SEP termine de validar referidos y niveles.</span>`;
+    else if (p && p.e === 'APR') acc = `<div class="f7f-bts"><button type="button" class="btn btn-primary" data-pre="AUTORIZAR"${x.finPend ? ' disabled aria-disabled="true"' : ''}>Autorizar la redención</button>${p.cert ? '' : '<span class="muted">El certificado se está generando o no salió: si no aparece, apruébalo de nuevo.</span>'}</div>${x.finPend ? `<span class="f7e-motivo">${esc(finTxt(x.finPend))}: la redención espera a que las completen (PDF de Embajadores).</span>` : ''}${p.sube ? `<span class="f7e-motivo">Subió a ${esc((nivelDe(p.sube) || {}).n || p.sube)}: apruébalo de nuevo con el nivel nuevo.</span><div class="f7f-bts">${botonesAprobar(p.sube)}</div>` : ''}`;
     else if (p && p.e === 'AUT') acc = pasado ? `<div class="f7f-bts"><button type="button" class="btn btn-primary" data-pre="ENTREGAR">Registrar la entrega</button></div>` : `<span class="muted">La entrega se registra después del ${esc(fechaLarga(corte))}, cuando SEP termine la validación.</span>`;
     const rev = p && p.e !== 'ALC' ? `<button type="button" class="btn btn-ghost" data-pre="REVERSAR">Reversar un paso</button>` : '';
     return `<div class="f7n-card"><h2>Premio de la temporada</h2>${p ? '' : `<span class="muted">${x.niv.sig ? 'Le faltan ' + x.niv.sig.falta + ' efectivos para ' + esc(x.niv.sig.n) + '.' : ''}</span>`}${hitos}${acc}${rev ? '<div class="f7f-bts">' + rev + '</div>' : ''}</div>`;
@@ -207,15 +218,13 @@
   async function premio(btn) {
     const op = 'PREMIO_' + btn.dataset.pre, emb = F.sel, x = lista().find(l => l.id === emb);
     if (op === 'PREMIO_APROBAR') {
-      const ok = await Swal.fire({ icon: 'question', title: 'Aprobar el premio con ' + (btn.dataset.opc === 'VUELO' ? 'vuelo' : 'bono'), text: 'Se genera el certificado «Embajador SEP» y se le avisa al embajador.', showCancelButton: true, confirmButtonText: 'Aprobar', cancelButtonText: 'Cancelar' });
+      const L = nivelDe(btn.dataset.niv);
+      const ok = await Swal.fire({ icon: 'question', title: 'Aprobar el premio ' + (L ? L.n : ''), text: (L ? opcTxt(L, btn.dataset.opc) + '. ' : '') + 'Se genera el certificado «Embajador SEP Colombia ' + F.d.temp + '» y se le avisa al embajador.', showCancelButton: true, confirmButtonText: 'Aprobar', cancelButtonText: 'Cancelar' });
       if (ok.isConfirmed) accion({ op, emb, opc: btn.dataset.opc }, 'Aprobando y generando el certificado…', btn); return;
     }
     if (op === 'PREMIO_AUTORIZAR') {
-      if (x && x.finE && !x.finOk) {
-        const m = await pedir('Autorizar la redención', '<p class="muted" style="text-align:left">Es Financiado y aún no completa pagos y proceso en Colombia.</p>' + campo('f7e-m', 'Motivo para autorizarlo igual', '', 'area'),
-          () => { const v = $('#f7e-m').value.trim(); if (v.length < 5) { Swal.showValidationMessage('Escribe el motivo.'); return false; } return v; });
-        if (m) accion({ op, emb, m }, 'Autorizando…', btn); return;
-      }
+      /* PDF: con referidos Financiados sin terminar cuotas no se redime (el servidor también lo frena). */
+      if (x && x.finPend) return;
       return accion({ op, emb }, 'Autorizando…', btn);
     }
     if (op === 'PREMIO_ENTREGAR') {
