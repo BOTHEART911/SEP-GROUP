@@ -3,6 +3,11 @@
  * SEP GROUP — VERSIÓN
  * SEP Colombia Group SAS
  * ------------------------------------------------------------
+ * CRM COMERCIAL (09/12/2026 · 8).
+ *   · Comercial: el botón del CRM se llama «CRM Comercial» (antes
+ *     «CRM (HartSync)»).
+ *   Archivos: index.html, version.js, sw.js (caché v94).
+ *
  * FASE 7 · H12 — OPERACIÓN B (09/12/2026 · 7). Pliego, 8.5–8.8 y sección 9.
  *   · Participantes: botones Pasaporte y CC (solo si el archivo existe; se
  *     ven aquí mismo), fechas Inicio / Fin disponible («Pendiente» si
@@ -1213,4 +1218,4 @@
  * los dispositivos. También alimenta el texto "Versión X" de las vistas.
  * ============================================================
  */
-var APP_VERSION = "2026.12.09.7";
+var APP_VERSION = "2026.12.09.8";
